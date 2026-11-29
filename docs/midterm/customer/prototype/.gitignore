@@ -1,0 +1,7 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+
+.customer-test-fixture.json
+.customer-warehouse-fixture.json
