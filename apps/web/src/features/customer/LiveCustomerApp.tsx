@@ -1001,7 +1001,12 @@ export default function LiveCustomerApp() {
                           }
                         </strong>
                         <p>
-                          {i.quantity} shipped · Lot {i.lot_code}
+                          {i.shipped_quantity > 0
+                            ? `${i.shipped_quantity} shipped`
+                            : s.status === "cancelled"
+                              ? `${i.quantity} in canceled pack · Not shipped`
+                              : `${i.quantity} packed · Not shipped`}{" "}
+                          · Lot {i.lot_code}
                         </p>
                         {i.returnable_quantity > 0 && (
                           <button

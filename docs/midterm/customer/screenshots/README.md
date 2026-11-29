@@ -15,3 +15,7 @@ To regenerate, run the local preview, then from `../prototype/` run `npx playwri
 ## Subsequent live integration captures
 
 `07-live-split-order.png` and `08-live-tracking-return.png` come from the opt-in real-API browser tests against an isolated customer_test database. They use purpose-created seed customer credentials and synthetic fixtures. The original six images remain independent midterm mockups. Live captures do not imply production deployment or Member 3 workflow completion.
+
+## Customer + Member 3 integration (November 29)
+
+`09-integrated-delivery.png` and `10-integrated-inspected-return.png` were captured after actual customer/staff UI actions: 3+2 allocation, packing, dispatch, simulated delivery, return initiation, warehouse receipt and inspection. Only initial accounts/reference stock were seeded in the isolated customer_test database. They are local verification artifacts, not production data or a real carrier integration.

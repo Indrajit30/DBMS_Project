@@ -34,6 +34,7 @@ export interface Allocation {
   status: string;
 }
 export interface ShipmentItem {
+  shipped_quantity: number;
   shipment_item_id: number;
   order_item_id: number;
   product_id: number;

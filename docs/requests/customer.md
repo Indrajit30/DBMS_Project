@@ -54,3 +54,19 @@ Member 1: read DTO promotion (app.ts registration was explicitly approved and ap
 ## Pre-existing typecheck blocker: shared config.ts
 
 The unchanged shared `getJwtSecret()` closes over `parsed.data` after a `safeParse` check. Current installed TypeScript reports TS18048 on its two property accesses because control-flow narrowing is not retained in that function. Proposed two-line fix: inside getJwtSecret only, replace both `parsed.data.JWT_SECRET` accesses with `config.JWT_SECRET`. This uses the already validated exported config and preserves behavior. The user separately approved this two-line fix; it has been applied.
+
+## November 29 integration findings and delivery-event proposal
+
+Integration branch: `integration/customer-warehouse`, combining customer c36369f and warehouse 4f434e1. Shared app merge retains all customer, warehouse and transfer mounts; no migrations changed.
+
+Member 3's dispatch endpoint sets `shipments.status='shipped'` and creates a shipped event. There is no endpoint/job to advance a shipment to delivered or set delivered_at. Customer return initiation correctly requires both delivered status and timestamp. Consequently, the current branches cannot complete dispatch → delivered → return using only application APIs. Do not weaken return eligibility or claim a database fixture proves this missing application transition.
+
+Proposed minimal warehouse-owned addition, requiring explicit approval before implementation:
+
+`POST /api/warehouse/:warehouseId/shipments/:shipmentId/events`
+
+Body `{ "event_type": "in_transit" | "delivered" }`, UUID Idempotency-Key. Use existing warehouse auth/scope. Validate shipment/source ownership; lock parent order then shipment, matching dispatch. Allow shipped → in_transit → delivered, and direct shipped → delivered for a short simulated journey. Require shipped_at, reject pending/packed/cancelled or backward transitions. Replaying the same key/payload returns its recorded result; changed payload conflicts. A fresh duplicate terminal event conflicts rather than inventing progress. Store deduplicated shipment_events with details `{ simulated: true, actor, result }` and source_event_key, update status/delivered_at atomically, and set order delivered only when every non-canceled order unit has actually been delivered. No inventory changes, real carrier connection or migration. Add staff buttons for the simulated in-transit/delivered updates; receiving and inspection remain Member 3's existing implementation.
+
+Customer-owned compatibility fix: pending/packed/canceled shipment_items must not be labeled shipped. Expose per-shipment-item shipped_quantity based on actual dispatched evidence and show distinct pre-dispatch/canceled-pack labels in the customer UI; preserve canceled pack trace when Member 3 rebuilds stale packing.
+
+Approval update: the user explicitly approved the warehouse tracking addition in this session. It is implemented in `backend/src/warehouse/tracking.ts`, mounted by the existing warehouse router, with corresponding scoped staff controls. The full real-API and two-role browser journey now exercise delivery and returns without manually seeding those lifecycle transitions. See `docs/customer-warehouse-integration.md` for setup, exact checks and remaining team work.
