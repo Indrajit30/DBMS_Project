@@ -1,3 +1,4 @@
+import { requireDispatchableLot } from "../shared/dispatch.js";
 import { Router } from "express";
 import { z } from "zod";
 import {
@@ -54,11 +55,18 @@ warehouseRouter.post("/:warehouseId/orders/:orderId/pack", async (req, res) => {
     await db.query("SELECT order_id FROM orders WHERE order_id=$1 FOR UPDATE", [
       order,
     ]);
-    const existing = await db.query(
-      "SELECT shipment_id FROM shipments WHERE warehouse_id=$1 AND order_id=$2 AND status='packed' ORDER BY shipment_id LIMIT 1",
-      [wh, order],
-    );
-    if (existing.rowCount) return existing.rows[0];
+    // Supersede packs whose allocation was subsequently released. Keep their lines for audit.
+    const stale = await db.query(
+      `UPDATE shipments s SET status='cancelled'
+        WHERE s.warehouse_id=$1 AND s.order_id=$2 AND s.status IN ('packed','pending')
+          AND EXISTS (SELECT 1 FROM shipment_items si JOIN allocations a USING(allocation_id)
+            WHERE si.shipment_id=s.shipment_id AND a.allocated_quantity-a.shipped_quantity-a.released_quantity <
+              (SELECT sum(other.quantity) FROM shipment_items other JOIN shipments os USING(shipment_id)
+               WHERE other.allocation_id=a.allocation_id AND os.status IN ('pending','packed')))
+        RETURNING shipment_id`, [wh, order]);
+    for (const row of stale.rows) {
+      await db.query("INSERT INTO shipment_events(shipment_id,event_type,occurred_at) VALUES ($1,'reservation_changed',now())", [row.shipment_id]);
+    }
     const lines = await db.query(
       `SELECT a.*,allocated_quantity-released_quantity-shipped_quantity-
       COALESCE((SELECT sum(si.quantity) FROM shipment_items si JOIN shipments s USING(shipment_id)
@@ -67,8 +75,12 @@ warehouseRouter.post("/:warehouseId/orders/:orderId/pack", async (req, res) => {
       [wh, order],
     );
     const pending = lines.rows.filter((line) => Number(line.outstanding) > 0);
-    if (!pending.length)
+    if (!pending.length) {
+      const prior = await db.query("SELECT shipment_id,status FROM shipments WHERE order_id=$1 AND warehouse_id=$2 AND status IN ('packed','pending') ORDER BY shipment_id LIMIT 1",[order,wh]);
+      if(prior.rowCount) return prior.rows[0];
+      if(stale.rowCount) return {shipment_id:stale.rows[0].shipment_id,status:"cancelled"};
       throw conflict("No unpacked reserved items at this warehouse");
+    }
     const shipment = (
       await db.query(
         "INSERT INTO shipments(warehouse_id,order_id,status) VALUES ($1,$2,'packed') RETURNING shipment_id",
@@ -130,6 +142,7 @@ warehouseRouter.post(
       if (!lines.rowCount) throw conflict("Shipment has no items");
       for (const line of lines.rows) {
         const qty = line.quantity;
+        await requireDispatchableLot(db,line.lot_id);
         const allocation = await db.query(
           "UPDATE allocations SET shipped_quantity=shipped_quantity+$2,status=CASE WHEN shipped_quantity+released_quantity+$2=allocated_quantity THEN 'shipped' ELSE 'partially_shipped' END,updated_at=now() WHERE allocation_id=$1 AND allocated_quantity-released_quantity-shipped_quantity >= $2",
           [line.allocation_id, qty],

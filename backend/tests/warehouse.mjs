@@ -70,9 +70,18 @@ try {
   await api("2/queue", undefined, 403);
   await api("1/queue");
   await api("1/orders/1/pack", {});
+  await pool.query("UPDATE lots SET status='quarantined' WHERE lot_id=1");
+  await api("1/shipments/1/dispatch",{},409);
+  await pool.query("UPDATE lots SET status='active' WHERE lot_id=1");
+  // Simulate cancellation of one extra packed unit, leaving the original two reserved.
+  await pool.query("UPDATE order_items SET quantity=3,cancelled_quantity=1; UPDATE allocations SET allocated_quantity=3,released_quantity=1; UPDATE shipment_items SET quantity=3");
+  await api("1/shipments/1/dispatch",{},409);
+  const rebuilt=await api("1/orders/1/pack",{});
+  assert.equal(Number(rebuilt.shipment_id),2);
+  assert.equal((await pool.query("SELECT quantity FROM shipment_items WHERE shipment_id=2")).rows[0].quantity,2);
   await Promise.all([
-    api("1/shipments/1/dispatch", {}),
-    api("1/shipments/1/dispatch", {}),
+    api("1/shipments/2/dispatch", {}),
+    api("1/shipments/2/dispatch", {}),
   ]);
   assert.deepEqual(await balance(), {
     on_hand: 8,
@@ -87,7 +96,7 @@ try {
       ["R" + id],
     );
     await pool.query(
-      "INSERT INTO return_items(return_id,order_id,shipment_item_id,requested_quantity,reason) VALUES($1,1,1,1,'test')",
+      "INSERT INTO return_items(return_id,order_id,shipment_item_id,requested_quantity,reason) VALUES($1,1,2,1,'test')",
       [id],
     );
     const before = await balance();
@@ -110,7 +119,7 @@ try {
   await pool.query(
     "INSERT INTO warehouse_memberships SELECT user_id,2 FROM users WHERE role='warehouse_employee'",
   );
-  await pool.query("UPDATE order_items SET quantity=3 WHERE order_item_id=1");
+  await pool.query("UPDATE order_items SET quantity=4 WHERE order_item_id=1");
   await pool.query(
     "INSERT INTO allocations(order_item_id,order_id,product_id,lot_id,warehouse_id,allocated_quantity) VALUES(1,1,1,1,2,1)",
   );
@@ -136,7 +145,7 @@ try {
         { items: [{ order_item_id: 1, quantity: 1 }] },
         randomUUID(),
       ),
-      api("2/shipments/2/dispatch", {}),
+      api("2/shipments/3/dispatch", {}),
     ]);
     assert.equal(settled.filter((x) => x.status === "fulfilled").length, 1);
     const final = (

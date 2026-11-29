@@ -1,3 +1,4 @@
+import { requireDispatchableLot } from "../shared/dispatch.js";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRoles } from "../auth/middleware.js";
@@ -121,6 +122,7 @@ transferRouter.post("/:transferId/dispatch", requireAuth, requireRoles("manager"
     if (!items.rowCount) throw new ApiError(409, "CONFLICT", "Transfer has no items");
     let dispatched = 0;
     for (const item of items.rows) {
+        await requireDispatchableLot(client,item.lot_id);
       if (item.received_quantity !== 0 || Number(item.held) !== item.quantity) {
         throw new ApiError(409, "CONFLICT", "The approved lot quantity must be reserved for this transfer");
       }
