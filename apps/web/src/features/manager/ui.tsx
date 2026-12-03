@@ -38,11 +38,11 @@ const ACTION: Record<string, string> = {
   transfer_approval_started: "Transfer approval started", transfer_approved: "Transfer approved", transfer_approval_failed: "Transfer approval stopped", transfer_rejected: "Transfer rejected",
   lot_quarantined: "Lot quarantined", lot_released: "Lot released", lot_quarantine_swept: "Freed units moved into quarantine",
 };
-export function History({ entries }: { entries: AuditEntry[] }) {
+export function History({ entries, showTarget = false }: { entries: AuditEntry[]; showTarget?: boolean }) {
   if (!entries.length) return <p className="muted">No actions recorded yet.</p>;
   return <ol className="history">{entries.map((h) => {
     const d = h.detail ?? {};
     const bits = [d.quantity && `${d.quantity} units`, d.transfer_id && `transfer #${d.transfer_id}`, d.held_units !== undefined && `${d.held_units} units held`, d.reserved_units !== undefined && `${d.reserved_units} still reserved`, d.reason ?? d.note].filter(Boolean);
-    return <li key={h.audit_id}><strong>{ACTION[h.action] ?? h.action.replaceAll("_", " ")}</strong><span>{bits.join(" · ")}</span><small>{h.actor ?? "Risk check"} · {date(h.occurred_at)}</small></li>;
+    return <li key={h.audit_id}><strong>{ACTION[h.action] ?? h.action.replaceAll("_", " ")}{showTarget && <> · <a href={h.entity_type === "lot" ? `#/quality/${h.entity_id}` : `#/alerts/${h.entity_id}`}>{h.entity_type} {h.entity_id}</a></>}</strong><span>{bits.join(" · ")}</span><small>{h.actor ?? "Risk check"} · {date(h.occurred_at)}</small></li>;
   })}</ol>;
 }

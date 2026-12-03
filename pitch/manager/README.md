@@ -42,3 +42,7 @@ flowchart LR
 ```
 
 To see the mockups live, run `npm ci && npm run dev` in `apps/web/src/features/manager`, then open the page with `?mode=mock`.
+
+## Screenshots of the working portal
+These use the real API and a local database. The data is still made up.
+[Overview](live/01-overview.png) · [Transfer approved](live/02-transfer-approved.png) · [Lot quarantined](live/03-lot-quarantined.png) · [Audit trail](live/04-audit-trail.png)

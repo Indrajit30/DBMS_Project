@@ -1,0 +1,61 @@
+Finalize GroupAggregate  (cost=16450.38..16970.09 rows=1497 width=19) (actual time=24.243..25.105 rows=1259.00 loops=1)
+  Group Key: oi.product_id, o.destination_region
+  Buffers: shared hit=1277 read=8514
+  ->  Gather Merge  (cost=16450.38..16911.71 rows=3593 width=27) (actual time=24.215..24.940 rows=2535.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=1277 read=8514
+        ->  Partial GroupAggregate  (cost=15450.36..15496.96 rows=1497 width=27) (actual time=22.775..23.096 rows=845.00 loops=3)
+              Group Key: oi.product_id, o.destination_region
+              Buffers: shared hit=1277 read=8514
+              ->  Sort  (cost=15450.36..15455.63 rows=2109 width=19) (actual time=22.759..22.849 rows=4846.00 loops=3)
+                    Sort Key: oi.product_id, o.destination_region
+                    Sort Method: quicksort  Memory: 390kB
+                    Buffers: shared hit=1277 read=8514
+                    Worker 0:  Sort Method: quicksort  Memory: 382kB
+                    Worker 1:  Sort Method: quicksort  Memory: 373kB
+                    ->  Hash Join  (cost=401.00..15333.92 rows=2109 width=19) (actual time=21.867..22.343 rows=4846.00 loops=3)
+                          Hash Cond: (oi.order_id = o.order_id)
+                          Buffers: shared hit=1247 read=8514
+                          ->  Parallel Seq Scan on order_items oi  (cost=0.00..14568.33 rows=138889 width=24) (actual time=0.043..13.225 rows=328360.33 loops=3)
+                                Filter: (quantity > cancelled_quantity)
+                                Rows Removed by Filter: 4973
+                                Buffers: shared hit=846 read=8514
+                          ->  Hash  (cost=325.09..325.09 rows=6073 width=11) (actual time=0.706..0.706 rows=5907.00 loops=3)
+                                Buckets: 8192  Batches: 1  Memory Usage: 341kB
+                                Buffers: shared hit=401
+                                ->  Index Scan using orders_by_placed_at on orders o  (cost=0.42..325.09 rows=6073 width=11) (actual time=0.009..0.492 rows=5907.00 loops=3)
+                                      Index Cond: ((placed_at > '2026-07-25 18:54:24-04'::timestamp with time zone) AND (placed_at <= '2026-08-22 18:54:25-04'::timestamp with time zone))
+                                      Filter: (status <> 'cancelled'::text)
+                                      Index Searches: 3
+                                      Buffers: shared hit=401
+Planning:
+  Buffers: shared hit=371
+Planning Time: 0.562 ms
+Execution Time: 25.164 ms
+Finalize GroupAggregate  (cost=24754.84..25216.12 rows=1500 width=24) (actual time=38.245..39.166 rows=1500.00 loops=1)
+  Group Key: product_id, warehouse_id
+  Buffers: shared hit=1286 read=13014
+  ->  Gather Merge  (cost=24754.84..25174.12 rows=3600 width=24) (actual time=38.243..38.959 rows=4500.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=1286 read=13014
+        ->  Sort  (cost=23754.82..23758.57 rows=1500 width=24) (actual time=37.074..37.108 rows=1500.00 loops=3)
+              Sort Key: product_id, warehouse_id
+              Sort Method: quicksort  Memory: 107kB
+              Buffers: shared hit=1286 read=13014
+              Worker 0:  Sort Method: quicksort  Memory: 107kB
+              Worker 1:  Sort Method: quicksort  Memory: 107kB
+              ->  Partial HashAggregate  (cost=23660.69..23675.69 rows=1500 width=24) (actual time=36.913..36.969 rows=1500.00 loops=3)
+                    Group Key: product_id, warehouse_id
+                    Batches: 1  Memory Usage: 185kB
+                    Buffers: shared hit=1272 read=13014
+                    Worker 0:  Batches: 1  Memory Usage: 185kB
+                    Worker 1:  Batches: 1  Memory Usage: 185kB
+                    ->  Parallel Seq Scan on allocations  (cost=0.00..20536.00 rows=416625 width=24) (actual time=0.045..15.554 rows=333333.33 loops=3)
+                          Filter: ((status <> 'cancelled'::text) AND (created_at <= '2026-08-22 18:54:25-04'::timestamp with time zone))
+                          Buffers: shared hit=1272 read=13014
+Planning:
+  Buffers: shared hit=110
+Planning Time: 0.245 ms
+Execution Time: 39.213 ms
