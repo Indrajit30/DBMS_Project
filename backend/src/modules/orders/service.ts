@@ -1,3 +1,4 @@
+import { DEFAULT_RETURN_WINDOW_DAYS } from "../../shared/contracts.js";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
 import type { AuthenticatedUser } from "../../shared/types.js";
@@ -321,6 +322,12 @@ export async function cancelOrder(
         ]),
       ).values(),
     ].sort((a, b) => a.warehouse_id - b.warehouse_id || a.lot_id - b.lot_id);
+    const lotStates = (
+      await client.query(
+        "SELECT lot_id,status,expires_on<CURRENT_DATE AS expired FROM lots WHERE lot_id=ANY($1::bigint[]) ORDER BY lot_id FOR SHARE",
+        [[...new Set(balances.map((a) => a.lot_id))]],
+      )
+    ).rows;
     for (const a of balances)
       await client.query(
         "SELECT lot_id FROM inventory_balances WHERE lot_id=$1 AND warehouse_id=$2 FOR UPDATE",
@@ -337,6 +344,24 @@ export async function cancelOrder(
           "CONFLICT",
           "Reservation changed; cancellation was not applied",
         );
+      const state = lotStates.find((l) => Number(l.lot_id) === a.lot_id)!;
+      if (state.status !== "active" || state.expired) {
+        await client.query(
+          "UPDATE inventory_balances SET unavailable=unavailable+$3 WHERE lot_id=$1 AND warehouse_id=$2",
+          [a.lot_id, a.warehouse_id, q],
+        );
+        await client.query(
+          `INSERT INTO stock_movements(lot_id,warehouse_id,unavailable_delta,event_type,reference_type,reference_id,actor_user_id,idempotency_key) VALUES($1,$2,$3,'quarantine_hold',$4,$1,$5,$6)`,
+          [
+            a.lot_id,
+            a.warehouse_id,
+            q,
+            state.status === "quarantined" ? "lot_quarantine" : "lot_hold",
+            auth.userId,
+            `hold-cancel:${orderId}:${key}:${a.allocation_id}`,
+          ],
+        );
+      }
       await client.query(
         `UPDATE allocations SET released_quantity=released_quantity+$2,status=CASE WHEN shipped_quantity=0 AND released_quantity+$2=allocated_quantity THEN 'cancelled' WHEN shipped_quantity+released_quantity+$2=allocated_quantity THEN 'shipped' ELSE status END,updated_at=now() WHERE allocation_id=$1`,
         [a.allocation_id, q],
@@ -439,6 +464,16 @@ export async function createReturn(
         "SELECT COALESCE(sum(CASE WHEN r.status='rejected' THEN ri.received_quantity ELSE ri.requested_quantity END),0)::integer AS quantity FROM return_items ri JOIN returns r ON r.return_id=ri.return_id WHERE ri.shipment_item_id=$1",
         [item.shipment_item_id],
       );
+      if (
+        shipped.delivered_at &&
+        Date.now() - new Date(shipped.delivered_at).getTime() >
+          DEFAULT_RETURN_WINDOW_DAYS * 86400000
+      )
+        throw new ApiError(
+          409,
+          "CONFLICT",
+          `The ${DEFAULT_RETURN_WINDOW_DAYS}-day return window has expired`,
+        );
       if (
         shipped.status !== "delivered" ||
         !shipped.delivered_at ||

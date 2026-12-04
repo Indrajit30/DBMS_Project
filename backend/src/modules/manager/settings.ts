@@ -1,3 +1,4 @@
+import { DEFAULT_RETURN_WINDOW_DAYS } from "../../shared/contracts.js";
 // Every number here is a starting assumption for the team to agree on. None is measured.
 export const RULES = {
   demandWindowDays: 28,
@@ -15,7 +16,7 @@ export const RULES = {
   slowMovingDays: 90,
   quality: {
     /** Deliveries must have had this long to come back, and returns count only inside it. */
-    returnWindowDays: 45,
+    returnWindowDays: DEFAULT_RETURN_WINDOW_DAYS,
     cohortDays: 180,
     minDelivered: 50,
     minDefects: 5,
@@ -31,7 +32,9 @@ export const RULES = {
 /** Warehouse regions and the delivery regions they serve (US state codes, plus the plain names). */
 const STATES: Record<string, string[]> = {
   east: "CT DC DE FL GA MA MD ME NC NH NJ NY PA RI SC VA VT WV".split(" "),
-  central: "AL AR IA IL IN KS KY LA MI MN MO MS ND NE OH OK SD TN TX WI".split(" "),
+  central: "AL AR IA IL IN KS KY LA MI MN MO MS ND NE OH OK SD TN TX WI".split(
+    " ",
+  ),
   west: "AK AZ CA CO HI ID MT NM NV OR UT WA WY".split(" "),
 };
 const REGION = new Map<string, string>();

@@ -1,6 +1,8 @@
-# Manager module: requests to the team
+# Manager module: requests to the team (historical handoff)
 
-Branch: `feature/manager`, built on PR #4. Nothing outside the manager folders was changed. Each request below needs its owner's approval.
+The requests below document the original `feature/manager` handoff. They are retained for traceability, not as outstanding blockers.
+
+Final integration resolves route mounting, recent generator dates, planned risk scenarios, return reason codes, transactional customer reallocation, shared transfer approval, quarantine transfer cancellation and held-lot receipt. The 45-day return window is now shared and enforced by the customer API. No schema migration was required. Alert stages continue to use the existing `evidence.stage` convention. See [verification](../final/VERIFICATION.md), [deployment](../final/DEPLOYMENT.md), and the shared [integration contract](../INTEGRATION_CONTRACT.md).
 
 ## Member 1
 

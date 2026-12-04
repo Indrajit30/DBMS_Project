@@ -499,6 +499,37 @@ test(
       },
     );
     await t.test(
+      "return window is enforced in reads and mutations",
+      async () => {
+        const p = await product([1, 0, 0]);
+        const o = await createOrder(actor, body(p.id, 1), randomUUID());
+        const si = await dispatch(o.order.order_id, 1, true);
+        await pool.query(
+          "UPDATE orders SET placed_at=now()-interval '48 days' WHERE order_id=$1",
+          [o.order.order_id],
+        );
+        await pool.query(
+          "UPDATE shipments SET shipped_at=now()-interval '47 days',delivered_at=now()-interval '46 days' WHERE order_id=$1",
+          [o.order.order_id],
+        );
+        const read = await request(`/api/orders/${o.order.order_id}`);
+        assert.equal(read.data.return_window_days, 45);
+        assert.equal(read.data.shipments[0].items[0].returnable_quantity, 0);
+        await assert.rejects(
+          createReturn(
+            actor,
+            {
+              items: [
+                { shipment_item_id: si, quantity: 1, reason: "defective" },
+              ],
+            },
+            randomUUID(),
+          ),
+          (e) => (e as any).status === 409,
+        );
+      },
+    );
+    await t.test(
       "catalog excludes unavailable/quarantined units and uses bounded cursors",
       async () => {
         const p = await product([6, 0, 0]);

@@ -39,3 +39,9 @@ Do not run the local seed before this generator. After a successful scale load, 
 ## Reproducibility note
 
 Use the same Python major/minor version, psycopg/bcrypt dependency versions, seed, options, and `--as-of` for repeatable workload values and row counts. Bcrypt salts are intentionally fresh per run so generated account hashes do not create reusable demo credentials; those hash bytes are not part of the synthetic workload comparisons.
+
+## Final integration and evidence
+
+Use an explicit current `--as-of` date for a live demonstration. Orders now extend to three or four days before that date, initial lot receipts precede allocations, and return receipt/inspection events cannot occur after it. `--report /path/report.json` saves the actual load counts, timings and storage sizes.
+
+After the full load, run `npm run db:scenarios` from the repository root to append the idempotent planned split-order, low-stock, imbalance, damaged-lot and healthy-small-sample scenes. The seed reuses the three existing warehouses and preserves the generated dataset. It requires a database ending `_demo` or `_test`, or an explicit `ALLOW_DEMO_SEED=true` opt-in. See `docs/final/evidence/` for the actual million-item run; `npm run test:scale` reproduces it in a disposable database.

@@ -1,3 +1,4 @@
+import { DEFAULT_RETURN_WINDOW_DAYS } from "../../shared/contracts.js";
 import type { PoolClient } from "pg";
 import type { OrderDetail } from "./dto.js";
 import { ApiError } from "../../shared/errors.js";
@@ -25,16 +26,17 @@ export async function readOrder(
   );
   const shipments = await client.query(
     `SELECT s.shipment_id::float8 AS shipment_id,s.warehouse_id::float8 AS warehouse_id,w.name AS warehouse_name,s.status,s.tracking_code,s.eta,s.shipped_at,s.delivered_at,
-    COALESCE((SELECT jsonb_agg(jsonb_build_object('shipment_item_id',si.shipment_item_id::float8,'order_item_id',a.order_item_id::float8,'product_id',a.product_id::float8,'lot_code',l.lot_code,'quantity',si.quantity,'shipped_quantity',CASE WHEN s.shipped_at IS NOT NULL THEN si.quantity ELSE 0 END,'returnable_quantity',CASE WHEN s.status='delivered' AND s.delivered_at IS NOT NULL THEN GREATEST(0,si.quantity-COALESCE((SELECT sum(CASE WHEN r.status='rejected' THEN ri.received_quantity ELSE ri.requested_quantity END)::integer FROM return_items ri JOIN returns r ON r.return_id=ri.return_id WHERE ri.shipment_item_id=si.shipment_item_id),0)) ELSE 0 END) ORDER BY si.shipment_item_id) FROM shipment_items si JOIN allocations a ON a.allocation_id=si.allocation_id JOIN lots l ON l.lot_id=si.lot_id WHERE si.shipment_id=s.shipment_id),'[]'::jsonb) AS items,
+    COALESCE((SELECT jsonb_agg(jsonb_build_object('shipment_item_id',si.shipment_item_id::float8,'order_item_id',a.order_item_id::float8,'product_id',a.product_id::float8,'lot_code',l.lot_code,'quantity',si.quantity,'shipped_quantity',CASE WHEN s.shipped_at IS NOT NULL THEN si.quantity ELSE 0 END,'returnable_quantity',CASE WHEN s.status='delivered' AND s.delivered_at IS NOT NULL AND s.delivered_at>=now()-make_interval(days=>$2) THEN GREATEST(0,si.quantity-COALESCE((SELECT sum(CASE WHEN r.status='rejected' THEN ri.received_quantity ELSE ri.requested_quantity END)::integer FROM return_items ri JOIN returns r ON r.return_id=ri.return_id WHERE ri.shipment_item_id=si.shipment_item_id),0)) ELSE 0 END) ORDER BY si.shipment_item_id) FROM shipment_items si JOIN allocations a ON a.allocation_id=si.allocation_id JOIN lots l ON l.lot_id=si.lot_id WHERE si.shipment_id=s.shipment_id),'[]'::jsonb) AS items,
     COALESCE((SELECT jsonb_agg(jsonb_build_object('event_type',e.event_type,'occurred_at',e.occurred_at,'details',e.details) ORDER BY e.occurred_at,e.shipment_event_id) FROM shipment_events e WHERE e.shipment_id=s.shipment_id),'[]'::jsonb) AS events
     FROM shipments s JOIN warehouses w ON w.warehouse_id=s.warehouse_id WHERE s.order_id=$1 ORDER BY s.shipment_id`,
-    [orderId],
+    [orderId, DEFAULT_RETURN_WINDOW_DAYS],
   );
   const returns = await client.query(
     `SELECT r.return_id::float8 AS return_id,r.rma_code,r.status,r.created_at,COALESCE((SELECT jsonb_agg(jsonb_build_object('shipment_item_id',ri.shipment_item_id::float8,'requested_quantity',ri.requested_quantity,'reason',ri.reason) ORDER BY ri.shipment_item_id) FROM return_items ri WHERE ri.return_id=r.return_id),'[]'::jsonb) AS items FROM returns r WHERE r.order_id=$1 ORDER BY r.return_id`,
     [orderId],
   );
   return {
+    return_window_days: DEFAULT_RETURN_WINDOW_DAYS,
     ...header.rows[0],
     items: items.rows.map((i) => ({
       ...i,

@@ -1,3 +1,4 @@
+import { ORDER_HISTORY_SQL } from "./history-query.js";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRoles } from "../../auth/middleware.js";
@@ -50,15 +51,12 @@ ordersRouter.get("/orders", ...auth, async (request, response, next) => {
         );
       }
     }
-    const rows = await pool.query(
-      `SELECT o.order_id::float8 AS order_id,o.status,o.placed_at,to_char(o.placed_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cursor_time,(SELECT sum(i.quantity)::integer FROM order_items i WHERE i.order_id=o.order_id) AS quantity,(SELECT sum(i.quantity*i.unit_price)::text FROM order_items i WHERE i.order_id=o.order_id) AS total FROM orders o WHERE o.customer_id=$1 AND ($2::timestamptz IS NULL OR (o.placed_at,o.order_id)<($2::timestamptz,$3::bigint)) ORDER BY o.placed_at DESC,o.order_id DESC LIMIT $4`,
-      [
-        request.auth!.customerId,
-        cursor?.time ?? null,
-        cursor?.id ?? null,
-        q.limit + 1,
-      ],
-    );
+    const rows = await pool.query(ORDER_HISTORY_SQL, [
+      request.auth!.customerId,
+      cursor?.time ?? null,
+      cursor?.id ?? null,
+      q.limit + 1,
+    ]);
     const selected = rows.rows.slice(0, q.limit),
       last = selected.at(-1);
     response.json({

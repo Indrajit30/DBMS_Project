@@ -3,15 +3,8 @@
 Finds stock and quality risks, shows the evidence, and lets a manager act.
 
 ## Run it locally
-Use an empty database named `manager_demo`. From `backend/`:
-```sh
-export DATABASE_URL=postgresql://USER@localhost:5432/manager_demo
-export JWT_SECRET=any-random-text-of-at-least-32-characters
-npm install && npm run db:migrate
-node --import tsx src/modules/manager/fixtures/demo.ts
-node --import tsx src/modules/manager/server.ts
-```
-Then, in `apps/web/src/features/manager`: `npm ci && npm run dev`. Sign in as `manager@demo.test` with `LocalDemo!2026`. All demo data is made up. Add `?mode=mock` to the page address to see the mockups without a database.
+
+The final application mounts this module in the shared Express server. From the repository root, run `npm ci` then `npm run demo` for a disposable, seeded demonstration. Open `/manager/` and sign in as `manager@demo.test` with the fictional demo password `LocalDemo!2026`. See [the root README](../../../../README.md) for persistent development and deployment. The former standalone `server.ts` now only exports a compatibility app alias.
 
 ## Test it
 Use a local database named `manager_test`. The tests make and remove their own schema.
@@ -42,9 +35,10 @@ MANAGER_TEST_DATABASE_URL=postgresql://USER@localhost:5432/manager_test \
 | `routes.ts`, `server.ts` | API routes, and a temporary way to run them |
 
 ## How dates work
-Demand is counted back from the latest order, or from `MANAGER_AS_OF` if set. With the generator's default settings, the last order is August 22, 2026. A single new order would move the date forward and make recent demand look close to zero. Set `MANAGER_AS_OF=2026-08-22T23:59:59Z` with that data.
 
-## Measured at scale
+Demand is counted back from the latest order, or from `MANAGER_AS_OF` if set. The integrated generator now includes orders up to three or four days before `--as-of`; use a current explicit date when generating a final dataset. The separately appended scenario seed supplies coherent shipments, inspections and stock movements for the planned manager demonstrations.
+
+## Earlier member measurement (retained history)
 December 2, 2026. Full generated data: 1,000,000 order items. Apple M5, 16 GB, PostgreSQL 19, warm cache, four runs each, local machine.
 
 | Action | First version | Now |
@@ -60,8 +54,12 @@ December 2, 2026. Full generated data: 1,000,000 order items. Apple M5, 16 GB, P
 
 In this data the risk check found 21 slow-stock alerts and nothing else. The generator needs planned problems (see `docs/requests/manager.md`).
 
+## Final integration
+
+Safety-stock validation, alert updates and transfer reservations now commit on one checked-out PostgreSQL client. The shared transfer helper is in `backend/src/transfers/service.ts`. Quarantined customer allocations can be reallocated atomically through the manager UI without canceling customer demand. Approved affected transfers are canceled and their reservations released. Held goods received in transit are immediately unavailable.
+
+Current independently rerun evidence is in [the final verification report](../../../../docs/final/VERIFICATION.md); it supersedes the historical machine-specific measurements above for this integration.
+
 ## Known limits
-- **Safety stock:** it is checked just before the reservation, not in the same transaction. Stock still cannot go below zero.
-- **Quarantined orders:** swapping them to other stock needs Member 2's function.
 - **Past stockouts:** they hide real demand, so days of stock can look too high.
 - **A high return rate** is a reason to look. It is not proof of a defect.

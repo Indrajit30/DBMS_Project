@@ -1,3 +1,4 @@
+import { RETURN_REASON_CODES } from "../../../../../backend/src/shared/contracts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ProductArt from "./components/ProductArt";
 import { money, type Product } from "./fixtures/catalog";
@@ -321,9 +322,9 @@ export default function LiveCustomerApp() {
         Skip to content
       </a>
       <div className="announcement">
-        Fieldwork customer module{" "}
+        Every quantity, accounted for{" "}
         <span>
-          Connected to the team API · Payments and carrier events are simulated
+          Fictional retailer · Payments and shipping events are simulated
         </span>
       </div>
       <header className="header">
@@ -1101,6 +1102,10 @@ export default function LiveCustomerApp() {
               </div>
               <aside>
                 <h2>Return requests</h2>
+                <p className="small">
+                  Eligible delivered items may be returned within{" "}
+                  {order.return_window_days} days of delivery.
+                </p>
                 {order.returns.length ? (
                   order.returns.map((r) => (
                     <div className="manage-line" key={r.return_id}>
@@ -1145,15 +1150,22 @@ export default function LiveCustomerApp() {
                     </label>
                     <label>
                       Reason
-                      <textarea
+                      <select
+                        aria-label="Reason"
                         required
-                        maxLength={500}
                         value={reason}
                         onChange={(e) => {
                           setReason(e.target.value);
                           returnKey.current = crypto.randomUUID();
                         }}
-                      />
+                      >
+                        <option value="">Choose a reason</option>
+                        {RETURN_REASON_CODES.map((code) => (
+                          <option key={code} value={code}>
+                            {readable(code)}
+                          </option>
+                        ))}
+                      </select>
                     </label>
                     <p className="small">
                       A request does not receive, inspect, restock, refund or
@@ -1193,7 +1205,7 @@ export default function LiveCustomerApp() {
           <br />
           Payments and carrier events are simulated.
         </p>
-        <a href="?mode=mock">Open fictional midterm prototype</a>
+        <a href="/">Application home</a>
       </footer>
     </>
   );

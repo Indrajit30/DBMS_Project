@@ -94,7 +94,7 @@ test("actual delivered shipment timeline and customer-only return initiation", a
   await page.getByLabel("Return quantity").fill("1");
   await page
     .getByLabel("Reason", { exact: true })
-    .fill("Not working as expected");
+    .selectOption("defective");
   await page.getByRole("button", { name: "Submit return request" }).click();
   await expect(page.getByRole("status")).toContainText("requested");
   await expect(

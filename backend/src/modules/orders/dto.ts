@@ -72,6 +72,7 @@ export interface ReturnResource {
   }>;
 }
 export interface OrderDetail {
+  return_window_days: number;
   order_id: number;
   status: string;
   service_level: string;

@@ -18,7 +18,7 @@ const cursorSchema = z.object({
   price: z.string().regex(/^\d{1,10}\.\d{2}$/),
   sort: z.enum(["featured", "price_asc", "price_desc"]),
 });
-const availabilitySql = `COALESCE((SELECT sum(b.available)::integer FROM inventory_balances b JOIN lots l ON l.lot_id=b.lot_id JOIN warehouses w ON w.warehouse_id=b.warehouse_id WHERE l.product_id=p.product_id AND l.status='active' AND (l.expires_on IS NULL OR l.expires_on>=CURRENT_DATE) AND w.is_active),0)`;
+export const availabilitySql = `COALESCE((SELECT sum(b.available)::integer FROM inventory_balances b JOIN lots l ON l.lot_id=b.lot_id JOIN warehouses w ON w.warehouse_id=b.warehouse_id WHERE l.product_id=p.product_id AND l.status='active' AND (l.expires_on IS NULL OR l.expires_on>=CURRENT_DATE) AND w.is_active),0)`;
 catalogRouter.get("/", async (request, response, next) => {
   try {
     const q = parse(querySchema, request.query);

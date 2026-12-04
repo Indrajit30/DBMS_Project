@@ -1,0 +1,73 @@
+# Final integration and executed verification
+
+Recorded December 4, 2026. This report describes checks actually run on the integrated source, rather than promised deployment results.
+
+## Source integration
+
+`integration/final` starts from Member 4's `feature/manager` (`e594cbe`), which includes the customer/warehouse integration (`9c04250`), Member 3's `feature/warehouse` (`4f434e1`), Member 2's customer module (`c36369f`), and Member 1's shared foundation. All source branches remain intact. No shared SQL migration was edited or added.
+
+The final change adds one npm workspace, a multi-page React/Vite build, a shared production Express entry, manager route registration, role navigation, disposable demonstration/check runners, Docker/CI configuration and deployment/role guides. The previous separate manager process is no longer required.
+
+## Closed integration gaps
+
+| Gap | Implemented behavior |
+|---|---|
+| Manager checked protection stock before a separate HTTP transfer call | One PostgreSQL transaction now locks eligible source stock, rechecks protection/need, reserves lots and updates the alert/audit. A failed commit leaves no transfer or actioned alert. |
+| Quarantined customer reservations could only wait or cancel | Manager reallocation plans all affected unshipped obligations, reserves replacement stock and releases held reservations atomically. Shortages roll back the whole action. Packed shipments containing the old allocation are invalidated and repacked. |
+| Undispatched held-lot transfers retained reservations | Quarantine cancels affected approved/picking transfers and releases only their reservations. |
+| Held goods arriving in transit appeared available until another scan | Receipt makes held/expired/inactive lot units unavailable immediately, with separate traceable hold ledger entries. |
+| Cancellation freed held stock without an immediate hold | Freed quarantined units move to unavailable in the cancellation transaction. |
+| Free-text returns and inconsistent eligibility assumptions | Shared reason codes and a 45-day delivery-based return window now drive UI, customer reads/writes and manager quality policy. Historical free text remains compatible. |
+| Scale data stopped too far before the demonstration date | Generated orders now extend to three/four days before as-of; lot receipts precede allocation and return processing never occurs in the future. |
+| Generator alone did not expose the intended manager risks | An idempotent, coherent scenario seed appends imbalance, quality and split-fulfillment scenes while reusing exactly three warehouses. |
+
+## Executed checks
+
+| Command/check | Actual result |
+|---|---|
+| `npm run typecheck` | Both backend and frontend passed. |
+| `npm test` | 20 backend unit checks and six customer adapter checks passed. Three database suites are deliberately skipped here and executed by the next command. |
+| `npm run test:integration` | 54 PostgreSQL-backed/unit checks passed, zero skipped/failed, plus the warehouse queue/scope/pack/dispatch/return runner passed. Disposable databases were removed. |
+| `npm run build` | All four web entry pages and compiled backend built successfully. |
+| `npm run test:browser` | One complete production-server Playwright journey passed, exercising customer, scoped staff and manager contexts. |
+| Python generator regression | One 5,000-line spool test passed: exact counts, three warehouses, recent orders, chronological lots and no future events. |
+| `npm run test:scale` | Real million-line bulk load and actual application SQL/manager-scan reports completed. Temporary database removed afterward. |
+| `docker compose config --quiet` | Configuration validated. Docker image build/start was not run because no Docker daemon was available. |
+
+Database tests cover competing reservations, atomic multi-item failure, changed-payload idempotency conflicts, ownership and role boundaries, dispatch/cancel races, partial transfer receipts, replay/rollback of manager approval, quarantine races, replacement shortages, held-lot receipt/release and expired return rejection.
+
+The browser test buys five Arc Wireless Mice across two warehouses, packs/dispatches/delivers both shipments, requests and inspects a return, quarantines and reallocates another packed order, then approves/dispatches/receives a 60-unit transfer and reassesses/resolves its alert. Screenshots are in [screenshots](screenshots/). Browser source: `tests/final.spec.ts`.
+
+## Actual scale results
+
+See [generator report](evidence/generator-load.json) and [query plans, counts and environment](evidence/performance.json). Seed: 20261022; fixed as-of: December 4, 2026 UTC. The generator loaded 400,000 orders and exactly 1,000,000 order items. Staging took 44.45 seconds; transactional load took 135.87 seconds; total 180.32 seconds.
+
+After appending planned demonstration history, the measured database contained:
+
+| Relation | Rows |
+|---|---:|
+| warehouses | 3 |
+| customers | 50,001 |
+| products | 505 |
+| orders | 400,503 |
+| order_items (primary scale target) | 1,000,503 |
+| allocations | 1,000,504 |
+| shipments | 571,532 |
+| shipment_events | 1,713,590 |
+| return_inspections | 58,695 |
+| stock_movements | 2,111,438 |
+
+Measured database size: 2,877,932,323 bytes (about 2.68 GiB), including indexes and other PostgreSQL storage. Provision substantially more room for WAL, backups and growth; the full history does not fit a 256 MB database.
+
+Machine: Apple M3, arm64 macOS, Node 25.2.1, PostgreSQL 14.19. Deployment/CI configuration targets Node 22 and PostgreSQL 17; those versions were not used for this local measurement.
+
+| Exact application SQL | Existing indexes, execution ms | Forced sequential comparison, execution ms |
+|---|---|---|
+| Customer order history | 3.194 / 0.100 / 0.086 | 1396.816 / 1384.751 / 1385.739 |
+| Product-detail availability | 0.048 / 0.021 / 0.019 | 0.278 / 0.237 / 0.232 |
+
+These are three successive runs per mode, not percentile latency, concurrency benchmarks or claims about a newly added index. Complete EXPLAIN ANALYZE BUFFERS plans are preserved. Three actual manager scans took 356.89 / 324.37 / 326.34 ms; each scan transaction was rolled back for repeatable comparison. No index migration was applied.
+
+## Remaining external release work
+
+A public host/database/domain and deployment credentials were not supplied. The complete application is locally verified and prepared for deployment, but no public URL or publicly hosted million-row database is claimed. The new CI workflow must run on GitHub after publication. Container execution still needs a working Docker daemon. Select a host with adequate database capacity, deploy using [DEPLOYMENT.md](DEPLOYMENT.md), verify all roles externally, then publish purpose-created demo accounts and submit the course project page. Payment/carrier integrations remain intentionally simulated.

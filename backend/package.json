@@ -4,12 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
+    "start": "node dist/server.js",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:status": "tsx src/db/status.ts",
     "db:seed": "tsx src/db/seed-local.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src"
+    "test": "node scripts/test.mjs",
+    "build": "tsc",
+    "db:scenarios": "tsx src/modules/manager/fixtures/demo.ts",
+    "db:migrate:production": "node dist/db/migrate.js",
+    "performance": "tsx src/performance/report.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

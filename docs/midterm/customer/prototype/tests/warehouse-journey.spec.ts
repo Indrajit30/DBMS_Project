@@ -108,7 +108,7 @@ test("customer and staff UIs complete split delivery and an inspected return", a
     await page.getByLabel("Return quantity").fill("1");
     await page
       .getByLabel("Reason", { exact: true })
-      .fill("Not working as expected");
+      .selectOption("defective");
     await page
       .getByRole("button", { name: "Submit return request", exact: true })
       .click();

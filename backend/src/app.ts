@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import express from "express";
+import { fileURLToPath } from "node:url";
+import { managerRouter } from "./modules/manager/routes.js";
 import { authRouter } from "./auth/routes.js";
 import { transferRouter } from "./transfers/routes.js";
 import { warehouseRouter } from "./warehouse/routes.js";
@@ -29,9 +31,17 @@ app.get("/api/health", async (_request, response, next) => {
 });
 
 app.use("/api/auth", authRouter);
+app.use("/api/manager", managerRouter);
 app.use("/api/products", catalogRouter);
 app.use("/api", ordersRouter);
 app.use("/api/transfers", transferRouter);
 app.use("/api/warehouse", warehouseRouter);
-app.use((_request, _response, next) => next(new ApiError(404, "NOT_FOUND", "Route not found")));
+app.use(
+  express.static(
+    fileURLToPath(new URL("../../apps/web/dist/", import.meta.url)),
+  ),
+);
+app.use((_request, _response, next) =>
+  next(new ApiError(404, "NOT_FOUND", "Route not found")),
+);
 app.use(errorHandler);

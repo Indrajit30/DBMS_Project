@@ -1,0 +1,29 @@
+{
+  "name": "multiwarehouse-fulfillment",
+  "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "workspaces": [
+    "backend",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build --workspace apps/web && npm run build --workspace backend",
+    "start": "npm run start --workspace backend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspace backend && node --experimental-strip-types --test apps/web/src/features/customer/adapters/mock.test.ts",
+    "test:integration": "node scripts/integration-test.mjs",
+    "test:browser": "node scripts/browser-test.mjs",
+    "db:migrate": "npm run db:migrate --workspace backend",
+    "db:seed": "npm run db:seed --workspace backend",
+    "db:scenarios": "npm run db:scenarios --workspace backend",
+    "performance": "npm run performance --workspace backend",
+    "test:scale": "node scripts/scale-test.mjs",
+    "demo": "npm run build && node scripts/demo.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}
