@@ -25,6 +25,7 @@ The final change adds one npm workspace, a multi-page React/Vite build, a shared
 
 | Command/check | Actual result |
 |---|---|
+| GitHub Actions on `bfcaafa` | Push and PR checks passed on Linux/Node 22, including production build, isolated PostgreSQL integration, Python regression and browser journey. [PR run](https://github.com/Indrajit30/DBMS_Project/actions/runs/47343936430). |
 | `npm run typecheck` | Both backend and frontend passed. |
 | `npm test` | 20 backend unit checks and six customer adapter checks passed. Three database suites are deliberately skipped here and executed by the next command. |
 | `npm run test:integration` | 54 PostgreSQL-backed/unit checks passed, zero skipped/failed, plus the warehouse queue/scope/pack/dispatch/return runner passed. Disposable databases were removed. |
@@ -59,7 +60,7 @@ After appending planned demonstration history, the measured database contained:
 
 Measured database size: 2,877,932,323 bytes (about 2.68 GiB), including indexes and other PostgreSQL storage. Provision substantially more room for WAL, backups and growth; the full history does not fit a 256 MB database.
 
-Machine: Apple M3, arm64 macOS, Node 25.2.1, PostgreSQL 14.19. Deployment/CI configuration targets Node 22 and PostgreSQL 17; those versions were not used for this local measurement.
+Machine: Apple M3, arm64 macOS, Node 25.2.1, PostgreSQL 14.19. Deployment/CI uses Node 22; Docker targets PostgreSQL 17 and CI uses the runner's installed PostgreSQL package. Those environments are separate from this local performance measurement.
 
 | Exact application SQL | Existing indexes, execution ms | Forced sequential comparison, execution ms |
 |---|---|---|
@@ -70,4 +71,4 @@ These are three successive runs per mode, not percentile latency, concurrency be
 
 ## Remaining external release work
 
-A public host/database/domain and deployment credentials were not supplied. The complete application is locally verified and prepared for deployment, but no public URL or publicly hosted million-row database is claimed. The new CI workflow must run on GitHub after publication. Container execution still needs a working Docker daemon. Select a host with adequate database capacity, deploy using [DEPLOYMENT.md](DEPLOYMENT.md), verify all roles externally, then publish purpose-created demo accounts and submit the course project page. Payment/carrier integrations remain intentionally simulated.
+A public host/database/domain and deployment credentials were not supplied. The complete application is locally verified and prepared for deployment, but no public URL or publicly hosted million-row database is claimed. The published implementation passed the new GitHub CI workflow. Container execution still needs a working Docker daemon. Select a host with adequate database capacity, deploy using [DEPLOYMENT.md](DEPLOYMENT.md), verify all roles externally, then publish purpose-created demo accounts and submit the course project page. Payment/carrier integrations remain intentionally simulated.

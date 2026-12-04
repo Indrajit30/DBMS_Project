@@ -81,7 +81,7 @@ Alternatively, copy root `.env.example` to `.env`, set fresh URL-safe database/p
 
 ## Final handoff
 
-- [Integration and verification](docs/final/VERIFICATION.md).
+- [Integration and verification](docs/final/VERIFICATION.md), [release checklist](docs/final/HANDOFF.md), and [12-minute team pitch](docs/final/PITCH_SCRIPT.md).
 - [Customer guide](docs/final/guides/customer.md), [warehouse guide](docs/final/guides/warehouse.md), [manager guide](docs/final/guides/manager.md).
 - [Project page material](docs/final/PROJECT_PAGE.md), [deployment instructions](docs/final/DEPLOYMENT.md).
 - [Shared API/database contract](docs/INTEGRATION_CONTRACT.md), [typed schema and ER model](docs/midterm/ER_SCHEMA.md).
