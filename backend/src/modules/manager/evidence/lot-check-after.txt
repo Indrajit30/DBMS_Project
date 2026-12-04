@@ -1,0 +1,65 @@
+GroupAggregate  (cost=33301.75..33425.40 rows=923 width=12) (actual time=46.081..47.768 rows=197.00 loops=1)
+  Group Key: si.lot_id
+  Buffers: shared hit=29977 read=7464, temp read=894 written=894
+  ->  Gather Merge  (cost=33301.75..33409.25 rows=923 width=12) (actual time=46.075..47.747 rows=510.00 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=29977 read=7464, temp read=894 written=894
+        ->  Sort  (cost=32301.73..32302.69 rows=385 width=12) (actual time=44.693..44.698 rows=170.00 loops=3)
+              Sort Key: si.lot_id
+              Sort Method: quicksort  Memory: 30kB
+              Buffers: shared hit=29977 read=7464, temp read=894 written=894
+              Worker 0:  Sort Method: quicksort  Memory: 29kB
+              Worker 1:  Sort Method: quicksort  Memory: 30kB
+              ->  Nested Loop  (cost=9855.77..32285.19 rows=385 width=12) (actual time=42.167..44.679 rows=170.00 loops=3)
+                    Join Filter: (COALESCE(t.received_at, t.created_at) <= (s.delivered_at + '45 days'::interval))
+                    Rows Removed by Join Filter: 0
+                    Buffers: shared hit=29963 read=7464, temp read=894 written=894
+                    ->  Nested Loop  (cost=9855.48..31838.47 rows=1154 width=28) (actual time=42.154..44.490 rows=170.33 loops=3)
+                          Buffers: shared hit=28748 read=7464, temp read=894 written=894
+                          ->  Hash Join  (cost=9855.06..25821.65 rows=12290 width=28) (actual time=23.129..40.654 rows=1855.33 loops=3)
+                                Hash Cond: (si.shipment_item_id = ri.shipment_item_id)
+                                Buffers: shared hit=7865 read=7464, temp read=894 written=894
+                                ->  Parallel Seq Scan on shipment_items si  (cost=0.00..14304.50 rows=410450 width=24) (actual time=0.026..9.350 rows=328360.33 loops=3)
+                                      Buffers: shared hit=2736 read=7464
+                                ->  Hash  (cost=9486.35..9486.35 rows=29497 width=20) (actual time=23.011..23.012 rows=5566.00 loops=3)
+                                      Buckets: 32768  Batches: 1  Memory Usage: 561kB
+                                      Buffers: shared hit=5129, temp read=894 written=894
+                                      ->  Hash Left Join  (cost=7847.04..9486.35 rows=29497 width=20) (actual time=15.434..22.628 rows=5566.00 loops=3)
+                                            Hash Cond: (ri.return_item_id = i.return_item_id)
+                                            Filter: CASE WHEN (ri.reason = ANY ('{changed_mind,wrong_item}'::text[])) THEN false WHEN (i.outcome IS NOT NULL) THEN (i.outcome = ANY ('{damaged,quarantine,discard}'::text[])) ELSE (ri.reason = ANY ('{damaged_on_arrival,defective}'::text[])) END
+                                            Rows Removed by Filter: 53428
+                                            Buffers: shared hit=5129, temp read=894 written=894
+                                            ->  Seq Scan on return_items ri  (cost=0.00..1484.43 rows=58994 width=42) (actual time=0.014..2.113 rows=58994.00 loops=3)
+                                                  Filter: (received_quantity > 0)
+                                                  Buffers: shared hit=2241
+                                            ->  Hash  (cost=7109.62..7109.62 rows=58994 width=19) (actual time=15.379..15.379 rows=58994.00 loops=3)
+                                                  Buckets: 65536  Batches: 1  Memory Usage: 3693kB
+                                                  Buffers: shared hit=2888, temp read=894 written=894
+                                                  ->  Subquery Scan on i  (cost=6224.71..7109.62 rows=58994 width=19) (actual time=7.282..13.105 rows=58994.00 loops=3)
+                                                        Buffers: shared hit=2888, temp read=894 written=894
+                                                        ->  Unique  (cost=6224.71..6519.68 rows=58994 width=27) (actual time=7.280..11.051 rows=58994.00 loops=3)
+                                                              Buffers: shared hit=2888, temp read=894 written=894
+                                                              ->  Sort  (cost=6224.71..6372.19 rows=58994 width=27) (actual time=7.278..8.747 rows=58994.00 loops=3)
+                                                                    Sort Key: return_inspections.return_item_id, return_inspections.inspection_id DESC
+                                                                    Sort Method: external merge  Disk: 2384kB
+                                                                    Buffers: shared hit=2888, temp read=894 written=894
+                                                                    Worker 0:  Sort Method: external merge  Disk: 2384kB
+                                                                    Worker 1:  Sort Method: external merge  Disk: 2384kB
+                                                                    ->  Seq Scan on return_inspections  (cost=0.00..1549.94 rows=58994 width=27) (actual time=0.013..2.468 rows=58994.00 loops=3)
+                                                                          Buffers: shared hit=2880
+                          ->  Index Scan using shipments_pkey on shipments s  (cost=0.42..0.49 rows=1 width=16) (actual time=0.002..0.002 rows=0.09 loops=5566)
+                                Index Cond: (shipment_id = si.shipment_id)
+                                Filter: ((delivered_at > '2026-01-09 00:00:00-05'::timestamp with time zone) AND (delivered_at <= '2026-07-08 00:00:00-04'::timestamp with time zone) AND (status = 'delivered'::text))
+                                Rows Removed by Filter: 1
+                                Index Searches: 5566
+                                Buffers: shared hit=20883
+                    ->  Index Scan using returns_pkey on returns t  (cost=0.29..0.37 rows=1 width=24) (actual time=0.001..0.001 rows=1.00 loops=511)
+                          Index Cond: (return_id = ri.return_id)
+                          Filter: (status <> 'rejected'::text)
+                          Index Searches: 511
+                          Buffers: shared hit=1215
+Planning:
+  Buffers: shared hit=709
+Planning Time: 1.082 ms
+Execution Time: 48.096 ms
