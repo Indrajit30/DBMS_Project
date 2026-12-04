@@ -6,3 +6,13 @@ data-generation/.venv/
 data-generation/__pycache__/
 data-generation/*.egg-info/
 *.py[cod]
+
+node_modules/
+apps/web/dist/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+artifacts/
+**/.customer*fixture.json

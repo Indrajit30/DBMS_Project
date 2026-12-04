@@ -1,0 +1,211 @@
+{
+  "seed": 20261022,
+  "as_of": "2026-12-04T00:00:00+00:00",
+  "loaded_rows": {
+    "users": 50100,
+    "warehouses": 3,
+    "warehouse_memberships": 99,
+    "customers": 50000,
+    "products": 500,
+    "lots": 1000,
+    "inventory_balances": 3000,
+    "orders": 400000,
+    "order_items": 1000000,
+    "allocations": 1000001,
+    "shipments": 571029,
+    "shipment_items": 985064,
+    "shipment_events": 1713087,
+    "returns": 58682,
+    "return_items": 58682,
+    "return_inspections": 58682,
+    "transfers": 500,
+    "transfer_items": 500,
+    "transfer_events": 2000,
+    "stock_movements": 2109892,
+    "audit_log": 971529,
+    "purchase_orders": 60,
+    "po_items": 1500,
+    "cycle_counts": 3,
+    "cycle_count_items": 300,
+    "demand_forecasts": 30000
+  },
+  "table_stats": {
+    "users": {
+      "row_count": 50100,
+      "table_bytes": 9158656,
+      "index_bytes": 7544832,
+      "total_bytes": 16703488
+    },
+    "warehouses": {
+      "row_count": 3,
+      "table_bytes": 16384,
+      "index_bytes": 32768,
+      "total_bytes": 49152
+    },
+    "warehouse_memberships": {
+      "row_count": 99,
+      "table_bytes": 8192,
+      "index_bytes": 32768,
+      "total_bytes": 40960
+    },
+    "customers": {
+      "row_count": 50000,
+      "table_bytes": 4218880,
+      "index_bytes": 4907008,
+      "total_bytes": 9125888
+    },
+    "products": {
+      "row_count": 500,
+      "table_bytes": 90112,
+      "index_bytes": 65536,
+      "total_bytes": 155648
+    },
+    "lots": {
+      "row_count": 1000,
+      "table_bytes": 122880,
+      "index_bytes": 188416,
+      "total_bytes": 311296
+    },
+    "inventory_balances": {
+      "row_count": 3000,
+      "table_bytes": 434176,
+      "index_bytes": 548864,
+      "total_bytes": 983040
+    },
+    "orders": {
+      "row_count": 400000,
+      "table_bytes": 63045632,
+      "index_bytes": 97157120,
+      "total_bytes": 160202752
+    },
+    "order_items": {
+      "row_count": 1000000,
+      "table_bytes": 76603392,
+      "index_bytes": 161153024,
+      "total_bytes": 237756416
+    },
+    "allocations": {
+      "row_count": 1000001,
+      "table_bytes": 117088256,
+      "index_bytes": 152551424,
+      "total_bytes": 269639680
+    },
+    "shipments": {
+      "row_count": 571029,
+      "table_bytes": 66879488,
+      "index_bytes": 98992128,
+      "total_bytes": 165871616
+    },
+    "shipment_items": {
+      "row_count": 985064,
+      "table_bytes": 83238912,
+      "index_bytes": 120504320,
+      "total_bytes": 203743232
+    },
+    "shipment_events": {
+      "row_count": 1713087,
+      "table_bytes": 245481472,
+      "index_bytes": 209846272,
+      "total_bytes": 455327744
+    },
+    "returns": {
+      "row_count": 58682,
+      "table_bytes": 5971968,
+      "index_bytes": 10371072,
+      "total_bytes": 16343040
+    },
+    "return_items": {
+      "row_count": 58682,
+      "table_bytes": 6119424,
+      "index_bytes": 4530176,
+      "total_bytes": 10649600
+    },
+    "return_inspections": {
+      "row_count": 58682,
+      "table_bytes": 7790592,
+      "index_bytes": 3760128,
+      "total_bytes": 11550720
+    },
+    "transfers": {
+      "row_count": 500,
+      "table_bytes": 106496,
+      "index_bytes": 212992,
+      "total_bytes": 319488
+    },
+    "transfer_items": {
+      "row_count": 500,
+      "table_bytes": 73728,
+      "index_bytes": 106496,
+      "total_bytes": 180224
+    },
+    "transfer_events": {
+      "row_count": 2000,
+      "table_bytes": 344064,
+      "index_bytes": 221184,
+      "total_bytes": 565248
+    },
+    "stock_movements": {
+      "row_count": 2109892,
+      "table_bytes": 466804736,
+      "index_bytes": 486195200,
+      "total_bytes": 952999936
+    },
+    "alerts": {
+      "row_count": 0,
+      "table_bytes": 8192,
+      "index_bytes": 24576,
+      "total_bytes": 32768
+    },
+    "audit_log": {
+      "row_count": 971529,
+      "table_bytes": 199049216,
+      "index_bytes": 146554880,
+      "total_bytes": 345604096
+    },
+    "purchase_orders": {
+      "row_count": 60,
+      "table_bytes": 16384,
+      "index_bytes": 16384,
+      "total_bytes": 32768
+    },
+    "po_items": {
+      "row_count": 1500,
+      "table_bytes": 131072,
+      "index_bytes": 196608,
+      "total_bytes": 327680
+    },
+    "cycle_counts": {
+      "row_count": 3,
+      "table_bytes": 16384,
+      "index_bytes": 32768,
+      "total_bytes": 49152
+    },
+    "cycle_count_items": {
+      "row_count": 300,
+      "table_bytes": 57344,
+      "index_bytes": 81920,
+      "total_bytes": 139264
+    },
+    "reservation_holds": {
+      "row_count": 0,
+      "table_bytes": 8192,
+      "index_bytes": 24576,
+      "total_bytes": 32768
+    },
+    "demand_forecasts": {
+      "row_count": 30000,
+      "table_bytes": 2826240,
+      "index_bytes": 5095424,
+      "total_bytes": 7921664
+    },
+    "recalls": {
+      "row_count": 0,
+      "table_bytes": 8192,
+      "index_bytes": 24576,
+      "total_bytes": 32768
+    }
+  },
+  "staging_seconds": 44.45,
+  "database_load_seconds": 135.87,
+  "elapsed_seconds": 180.32
+}

@@ -1,0 +1,28 @@
+.portal-switch {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px 5%;
+  background: #edf2e8;
+  border-bottom: 1px solid #dce2db;
+  font:
+    14px/1.5 Arial,
+    sans-serif;
+}
+.portal-switch a {
+  color: #203b35;
+  text-decoration: none;
+}
+.portal-switch a:first-child {
+  margin-right: auto;
+  font-weight: bold;
+}
+.portal-switch a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.portal-switch a:focus-visible {
+  outline: 3px solid #b76d36;
+  outline-offset: 3px;
+}

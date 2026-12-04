@@ -50,18 +50,26 @@ Never authorize from a role or warehouse ID supplied in the request body. Role a
 | `POST /api/auth/logout` | Authenticated | Returns 204; client discards bearer token. Tokens expire after 15 minutes. Increment `users.auth_version` to invalidate all existing tokens for an account. |
 | `GET /api/health` | Public | Database connectivity status only. |
 
-Workflow routes remain contracts for their module owners; they are not implemented by this shared foundation:
+## Integrated workflow routes
 
-| Suggested route | Module owner action |
+All modules are mounted in `backend/src/app.ts` and share authentication and the same PostgreSQL pool. The production server also serves `/shop/`, `/warehouse/`, and `/manager/` from the web build. Exact payloads remain in the owning route schemas and module documentation.
+
+| Prefix | Module |
 |---|---|
-| `GET /api/products`, `GET /api/products/:productId/availability` | Catalog and indicative availability. |
-| `POST /api/orders`, `GET /api/orders/:orderId`, `POST /api/orders/:orderId/cancellations` | Customer ordering, ownership and eligible cancellation. |
-| `GET /api/warehouses/:warehouseId/inventory` | Employee warehouse scope and inventory reads. |
-| `POST /api/transfers`, `POST /api/transfers/:transferId/receive` | Manager approval and idempotent transfer receipt. |
-| `POST /api/returns`, `POST /api/returns/:returnId/inspection` | Return authorization, receipt and inspection. |
-| `GET /api/alerts`, `POST /api/alerts/:alertId/acknowledge` | Manager risk queue and action workflow. |
+| `/api/products` | Customer catalog and eligible availability |
+| `/api/orders`, `/api/returns` | Customer-owned ordering, tracking, cancellations and return requests; warehouse return processing |
+| `/api/warehouse` | Scoped inventory, picking, dispatch, simulated delivery, return receipt/inspection |
+| `/api/transfers` | Transfer reservation, dispatch and receipt |
+| `/api/manager` | Risk scanning, alert actions, transfer approvals, quality holds/reallocation and audit |
 
-Route names are initial integration proposals. The owning teammate should document exact payloads, transitions and idempotency behavior before implementing the route.
+## Cross-module invariants
+
+- `backend/src/transfers/service.ts` exposes reservation/cancellation helpers that accept the caller's transaction client. Manager approval validates protection stock and reserves inventory in that same transaction; it does not call the HTTP server.
+- Lock affected orders and transfers before lots, then balances in deterministic warehouse/lot order. Product/warehouse eligibility locks and operation advisory locks precede stock writes where needed. Quarantine retries if its discovered set changes. Keep all corresponding ledger and audit writes inside the same transaction.
+- `backend/src/modules/orders/reallocation.ts` moves only unshipped quarantined reservations to eligible replacement lots. It plans the full move before writing and rolls back on any shortage. Stale packed shipments are canceled; customer order quantities remain owed.
+- Quarantine cancels approved/picking transfers containing the lot. Inventory arriving for a held, expired or inactive lot becomes unavailable immediately. Freed held reservations also become unavailable immediately, with traceable hold/release ledger entries.
+- `backend/src/shared/contracts.ts` defines return reason codes (`defective`, `damaged_on_arrival`, `changed_mind`, `wrong_item`) and the assumed 45-day return window. Customer reads and writes use delivery events and the same policy. Warehouse inspection remains the warehouse module's responsibility.
+- A successful replay returns the prior result. Reusing an operation key with a changed payload returns a conflict. Cross-customer orders remain undiscoverable and unshipped-only cancellation remains enforced.
 
 ## Ownership boundaries
 
