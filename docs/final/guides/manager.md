@@ -10,3 +10,5 @@ Open `/manager/`. Fictional demo account: `manager@demo.test`, local password `L
 6. Release a cleared lot with a reason. Only units held by quarantine are released; inspected damaged stock stays held. Review audit history for every action.
 
 The synthetic scene demonstrates stock cover A=60 days, B=2 days, C=15 days and a B17 signal of 12 defect-related units/80 versus 8/400 in other lots. These are fictional examples, not measured business claims.
+
+![Network evidence and actions after a risk check](../screenshots/03-manager-overview.png)

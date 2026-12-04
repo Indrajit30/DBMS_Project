@@ -10,3 +10,5 @@ Open `/warehouse/`. Fictional demo account: `staff@demo.test`, local password `L
 6. Receive a requested return at its original shipment warehouse. Receipt raises physically present and unavailable quantities together. Inspect only after receipt. A restockable inspection releases sellable stock; damaged/quarantined goods stay unavailable. Retries do not restock again.
 
 Never manually edit inventory to make an action pass. The queue/error identifies stale reservations, held lots or invalid quantities. Customer refunds/replacements and manager decisions are separate workflows.
+
+![Scoped warehouse queue after packing a customer order](../screenshots/06-warehouse-queue.png)

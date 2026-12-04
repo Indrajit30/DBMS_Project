@@ -177,6 +177,8 @@ test("one production server connects customer, warehouse and manager workflows",
     await orderRow("Orders", chargerOrder)
       .getByRole("button", { name: "Pick and pack", exact: true })
       .click();
+    await expect(orderRow("Shipments", chargerOrder)).toBeVisible();
+    await staff.screenshot({ path: "artifacts/browser/06-warehouse-queue.png", fullPage: true });
     await manager.goto("/manager/");
     await manager.getByLabel("Email").fill("manager@demo.test");
     await manager.getByLabel("Password").fill("LocalDemo!2026");

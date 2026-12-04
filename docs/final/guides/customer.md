@@ -10,3 +10,5 @@ Open `/shop/`. For the fictional demo, sign in as `customer@demo.test` with the 
 6. Within 45 days of delivery, choose an eligible shipment item and a return quantity/reason code. Requested units cannot be requested again. Staff receipt/inspection is separate; merely requesting a return never restocks anything. Refund/replacement processing is outside scope.
 
 Demo split: **Arc Wireless Mouse**, quantity 5, reserves 3 from Warehouse A / ARC-EAST and 2 from Warehouse B / ARC-CENTRAL. Screenshots: `docs/final/screenshots/` after running the browser check.
+
+![Delivered split order with an inspected return](../screenshots/02-delivered-return.png)
