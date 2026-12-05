@@ -22,7 +22,9 @@ test("one production server connects customer, warehouse and manager workflows",
   await page.setViewportSize({ width: 1440, height: 1000 });
   expect((await page.request.get("/api/manager/overview")).status()).toBe(401);
   await page.goto("/shop/");
-  await expect(page.getByRole("heading", { name: "Arc Wireless Mouse", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Arc Wireless Mouse", exact: true }),
+  ).toBeVisible();
   await page.screenshot({
     path: "artifacts/browser/01-store.png",
     fullPage: true,
@@ -90,11 +92,9 @@ test("one production server connects customer, warehouse and manager workflows",
     await staff.getByLabel("Password").fill("LocalDemo!2026");
     await staff.getByRole("button", { name: "Sign in", exact: true }).click();
     const section = (title: string) =>
-      staff
-        .locator("section")
-        .filter({
-          has: staff.getByRole("heading", { name: title, exact: true }),
-        });
+      staff.locator("section").filter({
+        has: staff.getByRole("heading", { name: title, exact: true }),
+      });
     const orderRow = (title: string, id: number) =>
       section(title)
         .locator("article")
@@ -174,11 +174,16 @@ test("one production server connects customer, warehouse and manager workflows",
     });
     const chargerOrder = await buy("Travel Charger", 3);
     await warehouse(1);
+    await staff.getByLabel("Order ID (optional)").fill(String(chargerOrder));
+    await warehouse(1);
     await orderRow("Orders", chargerOrder)
       .getByRole("button", { name: "Pick and pack", exact: true })
       .click();
     await expect(orderRow("Shipments", chargerOrder)).toBeVisible();
-    await staff.screenshot({ path: "artifacts/browser/06-warehouse-queue.png", fullPage: true });
+    await staff.screenshot({
+      path: "artifacts/browser/06-warehouse-queue.png",
+      fullPage: true,
+    });
     await manager.goto("/manager/");
     await manager.getByLabel("Email").fill("manager@demo.test");
     await manager.getByLabel("Password").fill("LocalDemo!2026");
@@ -267,11 +272,9 @@ test("one production server connects customer, warehouse and manager workflows",
       section("Transfers")
         .locator("article")
         .filter({
-          has: staff
-            .locator("span")
-            .filter({
-              hasText: new RegExp("^transfer id\\s+" + transferId + "$"),
-            }),
+          has: staff.locator("span").filter({
+            hasText: new RegExp("^transfer id\\s+" + transferId + "$"),
+          }),
         });
     await warehouse(1);
     await transferRow()

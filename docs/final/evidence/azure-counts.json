@@ -1,0 +1,10 @@
+{
+  "recorded_at": "2026-12-05T20:26:09.124Z",
+  "host": "multiwarehouse-indrajit.postgres.database.azure.com",
+  "warehouses": 3,
+  "orders": 400503,
+  "order_items": 1000503,
+  "products": 505,
+  "database_bytes": "2879428275",
+  "invalid_balances": 0
+}

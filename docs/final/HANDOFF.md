@@ -11,10 +11,10 @@
 | Typecheck/build, all roles and race checks | PASS | Actual commands/results in VERIFICATION.md. |
 | Independent Linux/Node 22 CI | PASS | Push and PR workflow runs passed; link in VERIFICATION.md. |
 | Empty database setup and exactly three warehouses | PASS | Isolated migration/scenario runners and full scale evidence. |
-| Million primary rows independently counted | PASS | performance.json counts 1,000,503 order_items after planned scenarios. |
+| Million primary rows independently counted | PASS | performance.json and the later hosted azure-counts.json each independently count 1,000,503 order_items after planned scenarios. |
 | Presentation screenshots and role guides | PASS | docs/final/screenshots and guides. |
 | Docker image execution | NOT RUN | Compose configuration validates; local daemon unavailable. Source production server was exercised instead. |
-| Public deployment with full data | NOT DONE | Requires actual hosting destination, adequate capacity and credentials. |
+| Public deployment with full data | PARTIAL | Full Azure PostgreSQL dataset verified December 5; public Render app deployment still pending. |
 | Access from an external machine | NOT DONE | Must follow public deployment; local browser verification is not equivalent. |
 | Team rehearsal/course submission | TEAM ACTION | Use PITCH_SCRIPT.md and the project-page checklist below. |
 

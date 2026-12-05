@@ -69,6 +69,10 @@ try {
     ).rows[0];
   await api("2/queue", undefined, 403);
   await api("1/queue");
+  assert.equal((await api("1/queue?order_id=1")).orders.length,1);
+  assert.equal((await api("1/queue?order_id=999999")).orders.length,0);
+  await api("1/queue?order_id=bad",undefined,400);
+  await api("2/queue?order_id=1",undefined,403);
   await api("1/orders/1/pack", {});
   await pool.query("UPDATE lots SET status='quarantined' WHERE lot_id=1");
   await api("1/shipments/1/dispatch",{},409);

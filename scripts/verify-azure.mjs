@@ -14,7 +14,7 @@ const target = new URL(process.env.DATABASE_URL);
 if (target.hostname !== "multiwarehouse-indrajit.postgres.database.azure.com")
   throw new Error("Unexpected database target");
 const { app } = await import("../backend/dist/app.js");
-const { closePool } = await import("../backend/dist/db/pool.js");
+const { closePool, pool } = await import("../backend/dist/db/pool.js");
 const server = app.listen(0, "127.0.0.1");
 await new Promise((r, j) => {
   server.once("listening", r);
@@ -33,6 +33,16 @@ async function check(path, expected, token) {
   checks.push({ path, status: response.status });
 }
 try {
+  const ledger = await pool.query(`WITH ledger AS (
+    SELECT lot_id,warehouse_id,sum(on_hand_delta) AS on_hand,sum(reserved_delta) AS reserved,sum(unavailable_delta) AS unavailable
+    FROM stock_movements GROUP BY lot_id,warehouse_id
+  ) SELECT count(*)::int AS mismatches FROM ledger l FULL JOIN inventory_balances b USING(lot_id,warehouse_id)
+    WHERE coalesce(l.on_hand,0)<>coalesce(b.on_hand,0) OR coalesce(l.reserved,0)<>coalesce(b.reserved,0) OR coalesce(l.unavailable,0)<>coalesce(b.unavailable,0)`);
+  if (ledger.rows[0].mismatches !== 0)
+    throw new Error(
+      "Inventory balances do not reconcile with the complete movement ledger.",
+    );
+  console.log("Full Azure movement ledger reconciles with inventory balances.");
   await check("/api/health", 200);
   for (const path of [
     "/shop/",
@@ -79,6 +89,7 @@ try {
         database_host: target.hostname,
         application:
           "Local production build connected to Azure; not a public web deployment",
+        ledger_mismatches: 0,
         checks,
       },
       null,

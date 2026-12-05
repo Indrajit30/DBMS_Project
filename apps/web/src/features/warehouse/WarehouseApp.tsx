@@ -4,6 +4,7 @@ import React, { useState } from "react";
 export function WarehouseApp() {
   const [token, login] = useState(""),
     [wh, warehouse] = useState(""),
+    [orderFilter, filterOrder] = useState(""),
     [data, queue] = useState<Record<string, any[]> | null>(null),
     [error, message] = useState(""),
     [busy, loading] = useState(false);
@@ -39,7 +40,10 @@ export function WarehouseApp() {
   }
   const base = "warehouse/" + wh;
   async function refresh() {
-    queue((await request(base + "/queue")).data);
+    const query = orderFilter
+      ? "?order_id=" + encodeURIComponent(orderFilter)
+      : "";
+    queue((await request(base + "/queue" + query)).data);
   }
   const keys = React.useRef(new Map<string, string>());
   function action(path: string, body: unknown = {}) {
@@ -90,6 +94,19 @@ export function WarehouseApp() {
               value={wh}
               onChange={(e) => {
                 warehouse(e.target.value);
+                queue(null);
+              }}
+            />
+          </label>{" "}
+          <label>
+            Order ID (optional){" "}
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={orderFilter}
+              onChange={(e) => {
+                filterOrder(e.target.value);
                 queue(null);
               }}
             />

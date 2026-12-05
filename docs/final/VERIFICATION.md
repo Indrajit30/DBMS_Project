@@ -72,3 +72,15 @@ These are three successive runs per mode, not percentile latency, concurrency be
 ## Remaining external release work
 
 A public host/database/domain and deployment credentials were not supplied. The complete application is locally verified and prepared for deployment, but no public URL or publicly hosted million-row database is claimed. The published implementation passed the new GitHub CI workflow. Container execution still needs a working Docker daemon. Select a host with adequate database capacity, deploy using [DEPLOYMENT.md](DEPLOYMENT.md), verify all roles externally, then publish purpose-created demo accounts and submit the course project page. Payment/carrier integrations remain intentionally simulated.
+
+## December 5: actual Azure database load
+
+The shared migration was applied to the team's newly created PostgreSQL 17.12 server. The full generator ran over a certificate-verified TLS connection with seed 20261022 and as-of `2026-12-05T00:00:00Z`. Actual staging took 44.12 seconds and database load/reporting took 815.02 seconds, 859.13 seconds total. These are cloud upload/load timings, not a query-latency comparison with the earlier local run.
+
+After appending fictional scenarios, independent queries verified **1,000,503 order_items, 400,503 orders, 505 products, exactly three warehouses**, and **zero invalid inventory balances**. Measured database size was 2,879,428,275 bytes. Evidence: [Azure load report](evidence/azure-generator-load.json) and [Azure counts](evidence/azure-counts.json). Credentials remain in the private, ignored `.env.azure` file; no secrets are included in these reports.
+
+For the full history, the staff queue now has an optional Order ID filter so a new order is discoverable beyond the oldest 100 queued records. Positive-ID validation and warehouse authorization still apply. The updated 54-check integration suite plus warehouse filter/scope assertions and full browser journey passed; the production build/typecheck also passed. The displayed queue screenshot was refreshed from that run.
+
+The Render free-web-service blueprint validates against Render's published JSON Schema. The Azure database is hosted, but the public application URL and external web-client verification remain pending. See [Azure/Render setup](AZURE.md).
+
+Production API checks against the full Azure database also passed: 13 health/portal/API status checks, actual customer/staff/manager logins, staff denial for Warehouse C, and zero full-ledger reconciliation mismatches. The production server for this verification ran locally against Azure; this is explicitly not an external public-web check. [API evidence](evidence/azure-api-checks.json).

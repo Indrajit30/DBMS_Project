@@ -28,11 +28,12 @@ function positive(value: unknown) {
 
 warehouseRouter.get("/:warehouseId/queue", async (req, res) => {
   const wh = positive(req.params.warehouseId);
+  const orderId = req.query.order_id === undefined ? null : positive(req.query.order_id);
   const queries = {
     orders:
-      "SELECT DISTINCT order_id FROM allocations WHERE warehouse_id=$1 AND allocated_quantity>released_quantity+shipped_quantity ORDER BY order_id LIMIT 100",
+      "SELECT DISTINCT order_id FROM allocations WHERE warehouse_id=$1 AND allocated_quantity>released_quantity+shipped_quantity AND ($2::bigint IS NULL OR order_id=$2) ORDER BY order_id LIMIT 100",
     shipments:
-      "SELECT shipment_id,order_id,status FROM shipments WHERE warehouse_id=$1 AND status IN ('pending','packed','shipped','in_transit') ORDER BY shipment_id LIMIT 100",
+      "SELECT shipment_id,order_id,status FROM shipments WHERE warehouse_id=$1 AND status IN ('pending','packed','shipped','in_transit') AND ($2::bigint IS NULL OR order_id=$2) ORDER BY shipment_id LIMIT 100",
     transfers:
       "SELECT t.transfer_id,t.status,t.source_warehouse_id,t.destination_warehouse_id,i.transfer_item_id,i.quantity-i.received_quantity AS remaining FROM transfers t JOIN transfer_items i USING(transfer_id) WHERE $1 IN(t.source_warehouse_id,t.destination_warehouse_id) AND status IN ('approved','picking','in_transit','partially_received') ORDER BY transfer_id,transfer_item_id LIMIT 100",
     returns:
@@ -43,7 +44,7 @@ warehouseRouter.get("/:warehouseId/queue", async (req, res) => {
   const entries = await Promise.all(
     Object.entries(queries).map(async ([name, sql]) => [
       name,
-      (await pool.query(sql, [wh])).rows,
+      (await pool.query(sql, name === "orders" || name === "shipments" ? [wh, orderId] : [wh])).rows,
     ]),
   );
   res.json({ data: Object.fromEntries(entries) });
