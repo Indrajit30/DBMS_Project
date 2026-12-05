@@ -11,6 +11,18 @@ The integrated application uses **one Express/TypeScript API, one PostgreSQL dat
 
 Payments and carrier events are simulated. All demo data and accounts are fictional.
 
+## Live application
+
+**[https://multiwarehouse.onrender.com](https://multiwarehouse.onrender.com)** — free Render web service connected to the full Azure PostgreSQL database.
+
+| Portal | URL | Fictional demo account |
+|---|---|---|
+| Customer | [Shop](https://multiwarehouse.onrender.com/shop/) | `customer@demo.test` |
+| Warehouse employee | [Warehouse](https://multiwarehouse.onrender.com/warehouse/) | `staff@demo.test` |
+| Manager | [Manager](https://multiwarehouse.onrender.com/manager/) | `manager@demo.test` |
+
+Purpose-created demo password: `LocalDemo!2026`. The customer can also register a fictional account. These are shared course-demo accounts; do not enter personal customer data. The free web service can sleep when idle, so the first request may take longer. Actual public API/role/browser verification is recorded in [public deployment evidence](docs/final/evidence/public-deployment.json); full Azure counts are recorded separately in [Azure evidence](docs/final/evidence/azure-counts.json).
+
 ## Quick local demonstration
 
 Requirements: Node **22.18+**, npm, and PostgreSQL tools (`initdb`, `pg_ctl`, `createdb`, `psql`) on PATH. Do not run initdb as root. From the repository root:
@@ -88,4 +100,4 @@ Alternatively, copy root `.env.example` to `.env`, set fresh URL-safe database/p
 - [Project page material](docs/final/PROJECT_PAGE.md), [deployment instructions](docs/final/DEPLOYMENT.md).
 - [Shared API/database contract](docs/INTEGRATION_CONTRACT.md), [typed schema and ER model](docs/midterm/ER_SCHEMA.md).
 
-The source branches retain each member's work. Integration changes are prepared for review on `integration/final`; main is not merged automatically. Public hosting, final role-account publication and course submission require the team's actual deployment destination; a successful local run is not a public deployment.
+The source branches retain each member's work. Integration changes are prepared for review on `integration/final`; main is not merged automatically. The public Render/Azure application and fictional role accounts are now published above. PR review/merge, team rehearsal and course submission remain team actions.

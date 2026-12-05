@@ -84,3 +84,11 @@ For the full history, the staff queue now has an optional Order ID filter so a n
 The Render free-web-service blueprint validates against Render's published JSON Schema. The Azure database is hosted, but the public application URL and external web-client verification remain pending. See [Azure/Render setup](AZURE.md).
 
 Production API checks against the full Azure database also passed: 13 health/portal/API status checks, actual customer/staff/manager logins, staff denial for Warehouse C, and zero full-ledger reconciliation mismatches. The production server for this verification ran locally against Azure; this is explicitly not an external public-web check. [API evidence](evidence/azure-api-checks.json).
+
+## Public Render deployment verification
+
+The deployed application is **[https://multiwarehouse.onrender.com](https://multiwarehouse.onrender.com)**, serving all three portals and API routes from the Docker production build. Render startup logs confirmed the existing shared migration and server listen on port 10000. The database is the separately verified full Azure instance.
+
+External-client verification at `2026-12-05T20:46:02.959Z` passed 15 public HTTPS status checks, all three actual role-account logins, browser sign-in/navigation for customer/staff/manager, foreign-customer order denial, wrong-role denial and staff denial for Warehouse C. No browser JavaScript errors occurred. [Machine-readable public evidence](evidence/public-deployment.json); reproducible check: `node scripts/verify-deployment.mjs` with Google Chrome installed. Screenshots are written to ignored `artifacts/deployed/`.
+
+This public check is deliberately read-only for operational data; it is not a concurrent load test or a claim that every mutation was rerun publicly. The full transaction/race and split/return/quarantine/transfer browser journeys passed separately as documented above. Render Docker build and startup are now verified by the actual hosted deployment; the earlier lack of a local Docker daemon remains a historical local limitation. The free web service may sleep when idle. PR review/merge, license selection, team rehearsal and course submission remain team actions.

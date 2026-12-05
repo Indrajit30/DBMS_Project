@@ -2,6 +2,12 @@
 
 A single retailer coordinates customer orders, lot-tracked warehouse stock, split shipments, customer returns and manager risk decisions across exactly three warehouses.
 
+## Live application
+
+**[Open the application](https://multiwarehouse.onrender.com)**. Direct portals: [Customer](https://multiwarehouse.onrender.com/shop/), [Warehouse employee](https://multiwarehouse.onrender.com/warehouse/), [Manager](https://multiwarehouse.onrender.com/manager/).
+
+Fictional accounts: `customer@demo.test`, `staff@demo.test`, `manager@demo.test`; purpose-created demo password `LocalDemo!2026`. The free app may need time to wake after idle periods. PostgreSQL is hosted separately on Azure with the complete million-item history.
+
 ## Application and team
 
 The integrated application has three portals: customer `/shop/`, warehouse employee `/warehouse/`, and manager `/manager/`. React/TypeScript/Vite provides the frontend; Express/TypeScript and PostgreSQL provide one shared authenticated API and database. SQL is parameterized and stock changes use transactions, explicit row locking/conditional updates and an append-only movement ledger.
@@ -36,4 +42,6 @@ The real scale run loaded 1,000,000 order items; after planned history it contai
 
 ## Publication status
 
-This is presentation-ready project-page material and a locally verified application. The team must add its actual public application URL after deploying to an adequately sized PostgreSQL host, verify role accounts externally and submit the resulting page. No deployment URL has been invented. Follow the [deployment handoff](DEPLOYMENT.md).
+The public HTTPS application is live on Render and connected to the full Azure PostgreSQL dataset. External-client API and browser checks passed for all three roles, including wrong-role, foreign-order and unassigned-warehouse denials. [Public verification evidence](evidence/public-deployment.json) records the check time and scope. This public smoke test does not mutate orders or stock; full transaction/race and workflow checks are documented separately in [verification](VERIFICATION.md).
+
+The team should rehearse the presentation, review/merge the integration PR and submit this project page with the live URL and role guides. Follow the [deployment handoff](DEPLOYMENT.md) for future releases.

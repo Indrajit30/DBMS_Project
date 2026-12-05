@@ -31,7 +31,7 @@ The root `render.yaml` defines one free Docker web service that serves all three
 3. Find the service's documented outbound IP ranges in Render's **Connect → Outbound** panel. Add only those ranges to Azure PostgreSQL Networking firewall rules, alongside the developer's existing rule. If Render supplies CIDR ranges, convert them to start/end addresses for Azure; never use the all-addresses shortcut. Region choices and outbound ranges are service-specific.
 4. Deploy and wait for health to pass, then test `/shop/`, `/warehouse/`, and `/manager/` using the fictional role guides. Keep DB_SSL and certificate verification enabled.
 
-Until the Render URL is verified externally, Azure data loading alone is not a public application deployment. Free app sleep/startup and the account's service limits still apply; Azure charges/allowances are those shown in the user's own subscription.
+Deployment update: https://multiwarehouse.onrender.com is live, and external API/browser checks passed for all three roles; evidence is in `docs/final/evidence/public-deployment.json`. Azure data loading and public application verification are recorded separately. Free app sleep/startup and the account's service limits still apply; Azure charges/allowances are those shown in the user's own subscription.
 
 References: [Render Blueprint](https://render.com/docs/blueprint-spec), [Render outbound IPs](https://render.com/docs/outbound-ip-addresses), [Azure firewall rules](https://learn.microsoft.com/en-us/azure/postgresql/network/how-to-networking-servers-deployed-public-access-add-firewall-rules).
 

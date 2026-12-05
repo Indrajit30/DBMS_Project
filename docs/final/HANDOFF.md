@@ -14,8 +14,8 @@
 | Million primary rows independently counted | PASS | performance.json and the later hosted azure-counts.json each independently count 1,000,503 order_items after planned scenarios. |
 | Presentation screenshots and role guides | PASS | docs/final/screenshots and guides. |
 | Docker image execution | NOT RUN | Compose configuration validates; local daemon unavailable. Source production server was exercised instead. |
-| Public deployment with full data | PARTIAL | Full Azure PostgreSQL dataset verified December 5; public Render app deployment still pending. |
-| Access from an external machine | NOT DONE | Must follow public deployment; local browser verification is not equivalent. |
+| Public deployment with full data | PASS | https://multiwarehouse.onrender.com uses the full verified Azure PostgreSQL database. |
+| External HTTPS access | PASS | Public API and browser role checks ran from a client outside Render. public-deployment.json records scope. |
 | Team rehearsal/course submission | TEAM ACTION | Use PITCH_SCRIPT.md and the project-page checklist below. |
 
 ## Exact integration conflicts and fixes
@@ -35,8 +35,8 @@
 - [x] Reproducible data generation, measured counts/storage/load times and actual plans.
 - [x] Engineering setback, sustainability and future work below.
 - [x] Four-part timed pitch: PITCH_SCRIPT.md.
-- [ ] Insert real public application URL and publish fictional role credentials after external verification.
-- [ ] Confirm public deployment itself contains the required full data.
+- [x] Real public application URL and fictional role credentials published in the root README and PROJECT_PAGE.md after external verification.
+- [x] Public application uses the Azure database with independently verified million-row counts.
 - [ ] Review source/dependency notices and select a repository license before representing the source as open licensed.
 - [ ] Each member rehearses their own implementation and verifies course submission requirements.
 

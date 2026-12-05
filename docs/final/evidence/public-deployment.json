@@ -1,0 +1,73 @@
+{
+  "recorded_at": "2026-12-05T20:46:02.959Z",
+  "application_url": "https://multiwarehouse.onrender.com",
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/shop/",
+      "status": 200
+    },
+    {
+      "path": "/warehouse/",
+      "status": 200
+    },
+    {
+      "path": "/manager/",
+      "status": 200
+    },
+    {
+      "path": "/api/products?limit=3",
+      "status": 200
+    },
+    {
+      "path": "/api/orders",
+      "status": 401
+    },
+    {
+      "path": "/api/manager/overview",
+      "status": 401
+    },
+    {
+      "path": "/api/orders",
+      "status": 200
+    },
+    {
+      "path": "/api/orders/1",
+      "status": 404
+    },
+    {
+      "path": "/api/manager/overview",
+      "status": 403
+    },
+    {
+      "path": "/api/warehouse/1/queue",
+      "status": 200
+    },
+    {
+      "path": "/api/warehouse/3/queue",
+      "status": 403
+    },
+    {
+      "path": "/api/manager/overview",
+      "status": 403
+    },
+    {
+      "path": "/api/manager/overview",
+      "status": 200
+    }
+  ],
+  "browser_roles": [
+    "customer",
+    "warehouse_employee",
+    "manager"
+  ],
+  "browser_errors": [],
+  "scope": "External HTTPS API and browser checks. No order, inventory, shipment, transfer or return mutations."
+}

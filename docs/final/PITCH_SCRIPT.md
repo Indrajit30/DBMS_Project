@@ -78,7 +78,7 @@ Four speaking parts, three minutes each, followed by three minutes of questions.
 
 **11:10–11:45, slide 9: risks and release.**
 
-“One integration setback was checking manager safety stock before a separate reservation transaction. We extracted a shared helper so the check and reservation now commit together. The app has reproducible setup, role guides and deployment configuration. Public deployment and external access verification remain team release steps until a host is selected. Single-warehouse preference may reduce unnecessary splits, but we have not measured environmental or cost savings. Payments and carriers remain simulated.”
+“One integration setback was checking manager safety stock before a separate reservation transaction. We extracted a shared helper so the check and reservation now commit together. The app has reproducible setup, role guides and deployment configuration. The full database is hosted on Azure and the application is live on Render; external role checks passed. The team still needs to rehearse and submit. Single-warehouse preference may reduce unnecessary splits, but we have not measured environmental or cost savings. Payments and carriers remain simulated.”
 
 **11:45–12:00: close and question transition.**
 
