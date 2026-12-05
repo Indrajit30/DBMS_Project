@@ -75,6 +75,8 @@ For a persistent target, apply migrations to an empty database and run the gener
 
 ## Production
 
+For the team's full Azure PostgreSQL database plus a free Render application, follow [the Azure/Render setup guide](docs/final/AZURE.md). Root `render.yaml` contains only the free app service; connection secrets are supplied privately.
+
 `npm run build` builds every portal and compiles the backend. Set DATABASE_URL, JWT_SECRET, NODE_ENV=production and PORT, run `node backend/dist/db/migrate.js`, then `npm start`. All browser assets and API routes share the same origin. Managed PostgreSQL TLS options are in `backend/.env.example`; keep certificate verification enabled.
 
 Alternatively, copy root `.env.example` to `.env`, set fresh URL-safe database/password secrets and run `docker compose up --build`. The app migrates on startup and the database uses a persistent volume. No dataset or demo credentials are automatically loaded into the container; see [deployment](docs/final/DEPLOYMENT.md).
