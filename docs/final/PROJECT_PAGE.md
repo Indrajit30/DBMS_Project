@@ -24,6 +24,10 @@ Confirmation shows both fulfillment plans. Staff pack and dispatch two shipments
 
 ![Delivered order and return](screenshots/02-delivered-return.png)
 
+## Real alternatives and positioning
+
+A three-warehouse retailer could consider Zoho Inventory, Odoo Inventory, or Cin7 Core. They document warehouse transfers/approvals, configurable replenishment/lot traceability, and sales-velocity replenishment suggestions respectively. Our project demonstrates a focused risk-to-evidence-to-action workflow and tested PostgreSQL safety; it does not claim these capabilities are unique. See the [official-source comparison](../../pitch/positioning/comparison.md) and [presentation slide](../../pitch/positioning/real-tools-slide.pdf).
+
 ## Manager intervention
 
 The planned scene provides A=60, B=2 and C=15 days of stock, plus a lot B17 return signal of 12 defect-related units out of 80 versus 8/400 in other lots. A risk signal prompts review rather than proving a manufacturing defect. Managers acknowledge and assign alerts, approve transfers within rechecked protection stock, and reassess after staff receive the goods. Quarantine blocks sales and dispatch; transactional reallocation moves unshipped customer obligations to eligible lots without canceling demand. All actions record audit evidence.

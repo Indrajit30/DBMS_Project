@@ -4,6 +4,10 @@ The professor's feedback in the supplied project summary asks for operational ri
 
 The additions below are proposals, not implemented features. Add one complete workflow with permissions, state transitions, ledger effects, retries and a measurable failure case before expanding further.
 
+## Priority after the quoted professor feedback
+
+The specific feedback shared on December 8 praises the Tuesday timeline, deck structure, balance-plus-ledger design decision, role-access table and risk/test pairing. Its explicit requested revision is to name two or three actual alternative products. Address that with `pitch/positioning/real-tools-slide.pdf` and the official-source comparison before treating the optional workflow proposals below as additional requirements. This does not rule out separate scope feedback, but these quoted comments do not themselves mandate more features.
+
 ## Recommended next: inventory cycle counts and discrepancy approval
 
 Employee starts a count for an assigned warehouse, records physical quantities by lot, submits differences, and a manager reviews/approves adjustments with a reason. Existing tables already model the core: cycle_counts, cycle_count_items, inventory_balances, stock_movements, audit_log. The present application generates count history but does not expose this end-to-end workflow.

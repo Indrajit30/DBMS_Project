@@ -1,37 +1,29 @@
-# How we compare
+# Real alternatives for a three-warehouse retailer
 
-Research date: December 2, 2026. Our column describes a class prototype, not a finished product.
+Research checked December 8, 2026 against official product documentation. This is a documented-capability comparison, not a hands-on product benchmark or procurement recommendation. Plan, edition, configuration and add-on availability must be verified before buying.
 
-| Job | Spreadsheets and messages | Established inventory systems | Our prototype |
-|---|---|---|---|
-| **Spot low stock** | Someone checks by hand | Low-stock lists and reorder rules [1][2][3] | Alert showing the rule, dates, sample size and limit |
-| **Move stock between warehouses** | Agreed by message | Transfer orders or suggestions, in all three products we checked [1][2][4] | Suggested limit, with the math shown step by step |
-| **Approve a transfer** | A message or email | Zoho offers approvals; Cin7 drafts need authorizing [5][6] | Approval rechecks stock, then reserves exact lots |
-| **Trace a bad lot** | Search old files | Cin7 recall report, Odoo lot traceability [7][8] | Return rate next to the other lots, with sample sizes |
-| **Act on a quality problem** | Tell people one by one | Odoo quality alerts with corrective actions [9] | Quarantine blocks sales and shipping, and lists affected orders |
-| **See who decided what** | Often missing | Varies; we did not compare this | Evidence, decision and stock change kept on one record |
-
-## What we can say
-- Established products already do many of these jobs, and they do far more than we do.
-- Our focus is narrow: **one small retailer, three warehouses, and one path from risk to evidence to approval to stock change to audit.**
-- The math behind each suggestion is visible, so a manager can disagree with it.
-
-## What we must not say
-- That competitors lack a feature. We did not test their products.
-- That we are the first, the only one, or better than them.
-- That we save money or time. We have not measured it.
-
-## Sources
-| # | Source | How we checked it |
+| Real tool | Relevant documented capabilities | Why this retailer could consider it (our inference) |
 |---|---|---|
-| 1 | [Zoho Inventory: Replenishments](https://www.zoho.com/us/inventory/help/items/replenishments.html) | Read the page |
-| 2 | [Cin7 Core: Smart reorder](https://help.core.cin7.com/hc/en-us/articles/10955759303055-Smart-reorder) | Search summary only; page blocked us |
-| 3 | [Odoo 19: Reordering rules](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/reordering_rules.html) | Search summary only |
-| 4 | [Odoo 19: Inter-warehouse replenishment](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/resupply_warehouses.html) | Read most of the page |
-| 5 | [Zoho Inventory: Transfer orders](https://www.zoho.com/us/inventory/help/warehouses/transfer-orders.html) | Read the page |
-| 6 | [Cin7 Core: Generate reorder suggestions](https://help.core.cin7.com/hc/en-us/articles/10553610466575-Generate-reorder-suggestions) | Search summary only |
-| 7 | [Cin7 Core: Batch/Lot Recall](https://help.core.cin7.com/hc/en-us/articles/9034450417167-Batch-Lot-Recall) | Search summary only; page blocked us |
-| 8 | [Odoo 19: Lot numbers](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/product_management/product_tracking/lots.html) | Search summary only |
-| 9 | [Odoo 19: Quality alerts](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/quality/quality_management/quality_alerts.html) | Read the page |
+| **Zoho Inventory** | Transfers between source/destination warehouses, selecting batches and quantities, and a manager approval workflow. [Transfer documentation](https://www.zoho.com/us/inventory/help/warehouses/transfer-orders.html) | A retailer that needs controlled warehouse transfers and batch identification can evaluate these documented workflows. |
+| **Odoo Inventory** | Configurable inter-warehouse replenishment using make-to-order or reordering rules, plus lot tracking across receipts and deliveries. [Replenishment](https://github.com/odoo/documentation/blob/19.0/content/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/resupply_warehouses.rst), [lot traceability](https://github.com/odoo/documentation/blob/19.0/content/applications/inventory_and_mrp/inventory/product_management/product_tracking/lots.rst) | A retailer that wants configurable resupply routes and traceability can evaluate Odoo's configuration-based approach. |
+| **Cin7 Core** | Inventory-velocity-based reorder suggestions and creation of proposed inter-location transfers that require authorization; stock availability and movement views by location. [Reorder suggestions](https://help.core.cin7.com/hc/en-us/articles/10553610466575-Generate-reorder-suggestions), [availability/movements](https://help.core.cin7.com/hc/en-us/articles/9034588181263-View-product-availability) | A retailer that wants replenishment decisions informed by sales history and stock across locations can evaluate these planning tools. |
 
-Before presenting, open sources 2, 3, 6, 7 and 8 in a browser. Features can depend on the plan or version.
+The “why” column is our interpretation of the documented capabilities, not a claim about market share, adoption, suitability for every business or purchasing outcomes. Odoo's rendered website could not be retrieved in this check; its official 19.0 documentation source was read directly from the vendor's GitHub repository. The Zoho and Cin7 linked documentation pages were read successfully. Prices, supported location counts by plan, setup effort and feature gaps were not tested.
+
+## Position our project fairly
+
+Established tools already address important parts of this problem. Our course contribution is a focused demonstration for one retailer and three warehouses: **risk → evidence → accountable decision → safe stock change → audit**.
+
+We expose assumptions and sample sizes, enforce server-side roles and warehouse/customer scope, revalidate lot reservations in PostgreSQL transactions, and preserve traceable stock/audit records. We can show our source, concurrency/retry tests, actual million-row evidence and live workflows. Those are claims about our implementation, not assertions that competitors lack equivalent safeguards.
+
+The project still uses fictional products/customers and simulated payment/carrier events. Cycle-count approval, purchase-order receiving and recall-case expansion are proposals in docs/final/NEXT_LEVEL.md, not implemented differentiators.
+
+## Replace the generic competitor slide
+
+Use `real-tools-slide.html`, its one-page PDF, or its PNG in the team's existing deck. Keep the professor-praised Tuesday timeline, problem/screens/data/risks structure, balance-plus-ledger decision, role-access table and paired risks/tests. Replace the generic categories on the positioning slide with the three product names and their documented overlap.
+
+Suggested 35-second narration:
+
+“Zoho Inventory supports batch-aware warehouse transfers and approvals. Odoo Inventory supports replenishment routes and lot traceability. Cin7 Core uses sales history to suggest replenishment, including transfers. A three-warehouse retailer could consider all three. Our course project focuses on making one risk-to-evidence-to-action workflow inspectable and testing its stock safety in PostgreSQL. We have not benchmarked these products or established commercial superiority.”
+
+Do not say “only we prevent overselling,” “competitors cannot quarantine,” “we are cheaper/easier,” or “we improve cost/delivery by X%.” These were not established by this research. No commercial trials or comparative performance measurements were conducted.

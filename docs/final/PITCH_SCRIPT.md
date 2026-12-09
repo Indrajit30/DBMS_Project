@@ -18,7 +18,9 @@ Four speaking parts, three minutes each, followed by three minutes of questions.
 
 **2:10–2:45, slide 5: alternatives and limits.**
 
-“Spreadsheets can be flexible and inexpensive for small operations. Established inventory platforms cover much broader needs than this course prototype. We have not run comparative product trials or measured customer savings. Our narrower goal is an explainable path from evidence to action to audit.”
+“Zoho Inventory supports batch-aware warehouse transfers and approvals. Odoo Inventory supports replenishment routes and lot traceability. Cin7 Core uses sales history to suggest replenishment, including transfers. A three-warehouse retailer could consider all three. Our course project focuses on making one risk-to-evidence-to-action workflow inspectable and testing its stock safety in PostgreSQL. We have not benchmarked these products or established commercial superiority.”
+
+Use the replacement slide in `pitch/positioning/real-tools-slide.pdf`; its official-source research and interpretation limits are in `pitch/positioning/comparison.md`.
 
 **2:45–3:00, handoff.** “Now Member 2 will show how the same stock supports a customer order.”
 
@@ -72,7 +74,7 @@ Four speaking parts, three minutes each, followed by three minutes of questions.
 
 **9:50–10:25: the last-five-units question.** Show verification results.
 
-“If ten buyers compete for the last five units, they do not each trust the displayed number. Database locking serializes competing reservations and the remaining requests fail safely. Multi-item failure rolls back earlier lines. Our final local integration suite passed fifty-four checks, plus separate warehouse and browser journeys covering cancellation races, authorization, retries and quarantine.”
+“If ten buyers compete for the last five units, they do not each trust the displayed number. Database locking serializes competing reservations and the remaining requests fail safely. Multi-item failure rolls back earlier lines. Our final local integration suite passed fifty-five checks, plus separate warehouse and browser journeys covering cancellation races, authorization, retries and quarantine.”
 
 **10:25–11:10: measured scale.** Show actual evidence counts and query comparison.
 

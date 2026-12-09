@@ -8,12 +8,14 @@
 
 **1:10 – Second story.** *Show 05-lot-investigation.png.* "Lot B17 has 15 percent defect returns. Its other lots have 2 percent. That is a reason to look, not proof. The manager can quarantine it. Sales stop, shipping stops, and existing orders keep their place."
 
-**1:35 – Compared with others.** "Zoho, Cin7 and Odoo already handle reordering and transfers, and they do far more than us. We focus on one thing: a clear path from risk to evidence to decision to record, for a shop with three warehouses."
+**1:35 – Named alternatives.** "Zoho Inventory has batch-aware transfers and approvals. Odoo Inventory has replenishment routes and lot traceability. Cin7 Core offers sales-history-based reorder suggestions. These are credible alternatives. Our course demonstration makes the risk-to-action workflow and PostgreSQL safeguards inspectable."
 
-**1:50 – Ask.** "Try it. Tell us which alert you would trust. Help us test it with real managers."
+Show `real-tools-slide.pdf`. See `comparison.md` for the official sources. Product trials and comparative performance were not tested.
+
+**1:55 – Ask.** "Try it. Tell us which alert you would trust. Help us test it with real managers."
 
 ## Likely questions
 - **Can it predict stockouts?** No. Days of stock is a simple guide.
 - **Why not approve automatically?** A person should own the decision. Demand data can be wrong.
 - **What if two managers approve together?** Only one approval goes through per alert, and stock is checked in the database.
-- **What about orders that hold a quarantined lot?** They stay reserved, shipping is blocked, and they appear on a list that needs other stock.
+- **What about orders that hold a quarantined lot?** Shipping is blocked. A manager can atomically reserve eligible replacement stock and release the held reservation; if replacement stock is short, the entire move rolls back.

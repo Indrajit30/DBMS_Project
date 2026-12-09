@@ -31,6 +31,14 @@ A small shop sells online from three warehouses. Warehouse B is about to run out
 3. **Quarantine.** New sales and shipping stop. Customers who already reserved units keep their place.
 4. **Decide later.** A high rate is a reason to look. It is not proof.
 
+## Real tools a retailer could consider
+
+- **Zoho Inventory:** batch-aware warehouse transfers and transfer approvals.
+- **Odoo Inventory:** configurable inter-warehouse replenishment and lot traceability.
+- **Cin7 Core:** inventory-velocity-based reorder suggestions and proposed transfers.
+
+These capabilities are documented overlaps, not gaps we claim to have invented. Our course focus is an inspectable risk → evidence → decision → safe stock change → audit workflow with tested PostgreSQL safeguards. Official links and research limits are in [comparison.md](comparison.md). Use [the replacement comparison slide](real-tools-slide.pdf) in the existing deck.
+
 ## Why use it
 Every alert leads to a decision, and every decision leaves a record.
 
