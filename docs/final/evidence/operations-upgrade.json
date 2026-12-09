@@ -1,0 +1,33 @@
+{
+  "verified_at": "2026-12-09T01:15:33.473416+00:00",
+  "local": {
+    "typecheck": "passed",
+    "production_build": "passed",
+    "isolated_database_unit_checks": {
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0
+    },
+    "warehouse_runner": "passed",
+    "browser_journeys": {
+      "passed": 2,
+      "failed": 0
+    },
+    "gemini": "mocked provider tests only; disabled in isolated environments"
+  },
+  "azure_read_only": {
+    "operations_query_elapsed_ms_including_connection": 2513,
+    "waiting_orders": 3,
+    "delayed_orders": 0,
+    "open_returns": 0,
+    "transfers_in_transit": 0,
+    "examples": 0,
+    "mutations": false
+  },
+  "limitations": [
+    "No real Gemini key supplied; provider is optional and factual fallback remains available",
+    "Regional cost and ETA are fictional planning estimates; no real payments or carriers",
+    "Supplier receipts use one batch per PO product line",
+    "No historical order dates modified"
+  ]
+}

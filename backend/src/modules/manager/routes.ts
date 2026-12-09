@@ -1,3 +1,7 @@
+import { managerPurchases } from "../replenishment/routes.js";
+import { config } from "../../config.js";
+import { readOperations } from "./operations.js";
+import { createBriefingService } from "./briefing.js";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAuth, requireRoles } from "../../auth/middleware.js";
@@ -16,6 +20,10 @@ import { asOfDate } from "./snapshot.js";
 import { idempotencyKey, parse, positive, transaction } from "./support.js";
 import { approveTransfer, listTransfers, rejectTransfer } from "./transfers.js";
 
+const brief = createBriefingService({
+  apiKey: config.GEMINI_API_KEY,
+  model: config.GEMINI_MODEL,
+});
 const text = z.string().trim().min(1).max(500);
 const limit = z.coerce.number().int().min(1).max(100).default(50);
 const bodies = {
@@ -32,6 +40,14 @@ export function createManagerRouter(): Router {
   const router = Router();
   // Every route below needs an active manager, checked against the database on each request.
   router.use(requireAuth, requireRoles("manager"));
+
+  router.use("/purchases", managerPurchases);
+  router.get("/operations", async (_req, res) => {
+    res.json({ data: await readOperations() });
+  });
+  router.post("/briefing", async (_req, res) => {
+    res.json({ data: await brief(await readOperations()) });
+  });
 
   router.get("/overview", async (_req, res) => {
     const [asOf, warehouses, counts, meta] = await Promise.all([

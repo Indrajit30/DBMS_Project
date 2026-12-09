@@ -13,8 +13,9 @@ import type {
   OrderSummary,
   Availability,
   ReturnResource,
+  CustomerUpdate,
 } from "../../../../../../backend/src/modules/orders/dto";
-export type { ProductSummary, OrderDetail, OrderSummary, Availability };
+export type { ProductSummary, OrderDetail, OrderSummary, Availability, CustomerUpdate };
 export type { CreateOrderRequest };
 export class CustomerHttpError extends Error {
   constructor(
@@ -81,6 +82,7 @@ export function createCustomerApi(
     product: (id: number) => request<ProductSummary>(`/products/${id}`),
     availability: (id: number) =>
       request<Availability>(`/products/${id}/availability`),
+    updates: () => request<{data: CustomerUpdate[]}>("/orders/updates"),
     orders: (cursor?: string) =>
       request<ListResponse<OrderSummary>>(
         "/orders?limit=20" +

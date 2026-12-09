@@ -48,6 +48,10 @@ export const httpApi: ManagerApi = {
     token = result.access_token;
     return { token, email };
   },
+  purchases: () => data("manager/purchases"),
+  submitPurchase: (input) => data("manager/purchases", input),
+  operations: () => data("manager/operations"),
+  briefing: () => data("manager/briefing", {}),
   overview: () => data("manager/overview"),
   scan: () => data("manager/scan", {}),
   alerts: ({ type, active }) =>

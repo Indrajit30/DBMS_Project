@@ -30,6 +30,22 @@ ordersRouter.post("/orders", ...auth, async (request, response, next) => {
     next(error);
   }
 });
+ordersRouter.get("/orders/updates", ...auth, async (request, response) => {
+  const result = await pool.query(
+    `WITH recent AS (
+    SELECT order_id FROM orders WHERE customer_id=$1 ORDER BY placed_at DESC,order_id DESC LIMIT 100
+  ), updates AS (
+    SELECT 'shipment:'||e.shipment_event_id AS update_id,s.order_id::float8 AS order_id,'shipment' AS kind,
+      e.event_type AS headline,e.occurred_at,'Shipment #'||s.shipment_id AS reference
+      FROM recent r JOIN shipments s USING(order_id) JOIN shipment_events e USING(shipment_id)
+    UNION ALL
+    SELECT 'return:'||r.return_id,r.order_id::float8,'return',r.status,COALESCE(r.received_at,r.created_at),r.rma_code
+      FROM recent o JOIN returns r USING(order_id)
+  ) SELECT * FROM updates ORDER BY occurred_at DESC,update_id DESC LIMIT 50`,
+    [request.auth!.customerId],
+  );
+  response.json({ data: result.rows });
+});
 ordersRouter.get("/orders", ...auth, async (request, response, next) => {
   try {
     const q = parse(pageSchema.strict(), request.query);

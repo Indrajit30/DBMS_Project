@@ -1,3 +1,4 @@
+import { shippingEstimate } from "../../shared/fulfillment.js";
 import { DEFAULT_RETURN_WINDOW_DAYS } from "../../shared/contracts.js";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
@@ -129,8 +130,11 @@ export async function createOrder(
         "CONFLICT",
         "One or more products are unavailable",
       );
-    const warehouses = await client.query<{ warehouse_id: string }>(
-      "SELECT warehouse_id FROM warehouses WHERE is_active ORDER BY warehouse_id FOR SHARE",
+    const warehouses = await client.query<{
+      warehouse_id: string;
+      region: string;
+    }>(
+      "SELECT warehouse_id,region FROM warehouses WHERE is_active ORDER BY warehouse_id FOR SHARE",
     );
     const lots = await client.query<{ lot_id: string }>(
       "SELECT lot_id FROM lots WHERE product_id=ANY($1::bigint[]) AND status='active' AND (expires_on IS NULL OR expires_on>=CURRENT_DATE) ORDER BY lot_id FOR SHARE",
@@ -145,7 +149,25 @@ export async function createOrder(
     );
     let plan;
     try {
-      plan = planAllocation(normalized.items, balances.rows);
+      const preference = [...warehouses.rows].sort(
+        (a, b) =>
+          shippingEstimate(
+            a.region,
+            normalized.destination.region,
+            normalized.service_level,
+          ).illustrative_cost_cents -
+            shippingEstimate(
+              b.region,
+              normalized.destination.region,
+              normalized.service_level,
+            ).illustrative_cost_cents ||
+          Number(a.warehouse_id) - Number(b.warehouse_id),
+      );
+      plan = planAllocation(
+        normalized.items,
+        balances.rows,
+        preference.map((w) => Number(w.warehouse_id)),
+      );
     } catch {
       throw new ApiError(
         409,
@@ -225,7 +247,7 @@ export async function createOrder(
       orderId,
       "customer_order_placed",
       key,
-      { fingerprint: hash },
+      { fingerprint: hash, fulfillment_policy: "single-warehouse-regional-v1" },
     );
     return {
       order: await readOrder(client, customerId, orderId),

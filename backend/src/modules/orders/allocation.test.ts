@@ -51,3 +51,19 @@ test("shortage rejects the whole plan", () =>
       ),
     /Insufficient/,
   ));
+test("regional preference ranks eligible single warehouses without creating a split", () => {
+  const plan = planAllocation(
+    [{ product_id: 1, quantity: 2 }],
+    [b(1, 1, 8), b(1, 2, 8)],
+    [2, 1],
+  );
+  assert.deepEqual([...new Set(plan.map((a) => a.warehouse_id))], [2]);
+});
+test("single warehouse takes precedence over a nearer partial source", () => {
+  const plan = planAllocation(
+    [{ product_id: 1, quantity: 4 }],
+    [b(1, 1, 5), b(1, 2, 2)],
+    [2, 1],
+  );
+  assert.deepEqual([...new Set(plan.map((a) => a.warehouse_id))], [1]);
+});

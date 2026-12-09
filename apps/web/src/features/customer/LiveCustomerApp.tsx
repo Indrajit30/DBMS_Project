@@ -8,6 +8,7 @@ import {
   type ProductSummary,
   type OrderDetail,
   type OrderSummary,
+  type CustomerUpdate,
   type Availability,
   type CreateOrderRequest,
 } from "./adapters/http";
@@ -19,6 +20,7 @@ type Page =
   | "cart"
   | "checkout"
   | "login"
+  | "updates"
   | "orders"
   | "order"
   | "confirmation";
@@ -97,6 +99,9 @@ export default function LiveCustomerApp() {
   const [selected, setSelected] = useState<ProductSummary | null>(null),
     [availability, setAvailability] = useState<Availability | null>(null),
     [quantity, setQuantity] = useState(1);
+  const [updates, setUpdates] = useState<CustomerUpdate[]>([]);
+  const [compared, setCompared] = useState<ProductSummary[]>([]);
+  const [related, setRelated] = useState<ProductSummary[]>([]);
   const [cart, setCart] = useState<Line[]>([]),
     [orders, setOrders] = useState<OrderSummary[]>([]),
     [order, setOrder] = useState<OrderDetail | null>(null);
@@ -217,7 +222,44 @@ export default function LiveCustomerApp() {
     setAvailability(null);
     setQuantity(1);
     await action(async () => {
-      setAvailability(await api.availability(p.product_id));
+      setRelated([]);
+      const [stock, suggestions] = await Promise.all([
+        api.availability(p.product_id),
+        api
+          .products(
+            new URLSearchParams({
+              category:
+                (
+                  {
+                    input: "workspace",
+                    workspace: "input",
+                    power: "connectivity",
+                    connectivity: "power",
+                    audio: "connectivity",
+                    storage: "connectivity",
+                  } as Record<string, string>
+                )[p.category] ?? p.category,
+              in_stock: "true",
+              limit: "4",
+            }).toString(),
+          )
+          .catch(() => null),
+      ]);
+      setAvailability(stock);
+      setRelated(
+        suggestions?.data.filter((item) => item.product_id !== p.product_id) ??
+          [],
+      );
+    });
+  }
+  async function loadUpdates() {
+    if (!token) {
+      go("login");
+      return;
+    }
+    go("updates");
+    await action(async () => {
+      setUpdates((await api.updates()).data);
     });
   }
   async function loadHistory() {
@@ -373,6 +415,11 @@ export default function LiveCustomerApp() {
           <button onClick={loadHistory} disabled={busy}>
             My orders
           </button>
+          {token && (
+            <button onClick={loadUpdates} disabled={busy}>
+              Order updates
+            </button>
+          )}
         </nav>
         <div className="live-account">
           {token ? (
@@ -383,6 +430,7 @@ export default function LiveCustomerApp() {
                   tokenRef.current = null;
                   setToken(null);
                   setOrders([]);
+                  setUpdates([]);
                   setOrder(null);
                   go("catalog");
                 })
@@ -598,37 +646,136 @@ export default function LiveCustomerApp() {
             ) : (
               <div className="product-grid">
                 {catalog.map((p) => (
-                  <button
-                    key={p.product_id}
-                    data-testid={`product-${p.product_id}`}
-                    className="product-card"
-                    disabled={busy}
-                    onClick={() => openProduct(p)}
-                  >
-                    <ProductPhoto
-                      key={p.product_id}
-                      product={illustration(p)}
-                    />
-                    <div className="product-category">
-                      {categoryLabels[p.category] || p.category}
-                    </div>
-                    <div className="product-title">
-                      <h3>{displayProductName(p.name)}</h3>
-                      <span>{money(cents(p.list_price))}</span>
-                    </div>
-                    <p>{p.sku}</p>
-                    <span
-                      className={
-                        p.available_quantity ? "availability" : "sold-out"
+                  <article className="discovery-card" key={p.product_id}>
+                    <button
+                      data-testid={`product-${p.product_id}`}
+                      className="product-card"
+                      disabled={busy}
+                      onClick={() => openProduct(p)}
+                    >
+                      <ProductPhoto
+                        key={p.product_id}
+                        product={illustration(p)}
+                      />
+                      <div className="product-category">
+                        {categoryLabels[p.category] || p.category}
+                      </div>
+                      <div className="product-title">
+                        <h3>{displayProductName(p.name)}</h3>
+                        <span>{money(cents(p.list_price))}</span>
+                      </div>
+                      <p>{p.sku}</p>
+                      <span
+                        className={
+                          p.available_quantity ? "availability" : "sold-out"
+                        }
+                      >
+                        {p.available_quantity
+                          ? `${p.available_quantity} available`
+                          : "Currently unavailable"}
+                      </span>
+                    </button>
+                    <button
+                      className="compare-toggle"
+                      aria-pressed={compared.some(
+                        (item) => item.product_id === p.product_id,
+                      )}
+                      disabled={
+                        !compared.some(
+                          (item) => item.product_id === p.product_id,
+                        ) && compared.length >= 3
+                      }
+                      onClick={() =>
+                        setCompared((items) =>
+                          items.some((item) => item.product_id === p.product_id)
+                            ? items.filter(
+                                (item) => item.product_id !== p.product_id,
+                              )
+                            : [...items, p],
+                        )
                       }
                     >
-                      {p.available_quantity
-                        ? `${p.available_quantity} available`
-                        : "Currently unavailable"}
-                    </span>
-                  </button>
+                      {compared.some((item) => item.product_id === p.product_id)
+                        ? "Remove comparison"
+                        : "Compare product"}
+                    </button>
+                  </article>
                 ))}
               </div>
+            )}
+            {compared.length > 0 && (
+              <section className="comparison-panel">
+                <div className="row">
+                  <h2>Compare your shortlist ({compared.length}/3)</h2>
+                  <button
+                    className="text-button"
+                    onClick={() => setCompared([])}
+                  >
+                    Clear comparison
+                  </button>
+                </div>
+                <p className="small">
+                  Compare recorded price and availability. Stock is rechecked at
+                  checkout.
+                </p>
+                <div className="comparison-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Product</th>
+                        {compared.map((p) => (
+                          <th key={p.product_id}>
+                            {displayProductName(p.name)}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th>Category</th>
+                        {compared.map((p) => (
+                          <td key={p.product_id}>
+                            {categoryLabels[p.category] || p.category}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Price</th>
+                        {compared.map((p) => (
+                          <td key={p.product_id}>
+                            {money(cents(p.list_price))}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Available units</th>
+                        {compared.map((p) => (
+                          <td key={p.product_id}>{p.available_quantity}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>SKU</th>
+                        {compared.map((p) => (
+                          <td key={p.product_id}>{p.sku}</td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <th>Explore</th>
+                        {compared.map((p) => (
+                          <td key={p.product_id}>
+                            <button
+                              className="secondary"
+                              onClick={() => openProduct(p)}
+                            >
+                              View {displayProductName(p.name)}
+                            </button>
+                          </td>
+                        ))}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             )}
             {cursor && (
               <button
@@ -655,7 +802,7 @@ export default function LiveCustomerApp() {
         {page === "product" && selected && (
           <section className="page-shell">
             <button className="text-button" onClick={() => go("catalog")}>
-              Shop / {selected.category}
+              Shop / {categoryLabels[selected.category] || selected.category}
             </button>
             <div className="detail-grid">
               <ProductPhoto
@@ -724,6 +871,33 @@ export default function LiveCustomerApp() {
                 </p>
               </div>
             </div>
+            {related.length > 0 && (
+              <section className="related-products">
+                <div className="eyebrow">BUILD YOUR SETUP</div>
+                <h2>Explore complementary essentials</h2>
+                <p>
+                  In-stock products from a related category. Check compatibility
+                  for your own devices.
+                </p>
+                <div className="product-grid">
+                  {related.map((p) => (
+                    <button
+                      key={p.product_id}
+                      className="product-card"
+                      disabled={busy}
+                      onClick={() => openProduct(p)}
+                    >
+                      <ProductPhoto product={illustration(p)} />
+                      <h3>{displayProductName(p.name)}</h3>
+                      <p>
+                        {money(cents(p.list_price))} · {p.available_quantity}{" "}
+                        available
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
           </section>
         )}
         {(page === "cart" || page === "checkout") && (
@@ -880,7 +1054,9 @@ export default function LiveCustomerApp() {
                           United States delivery · Simulated payment
                         </strong>
                         <p>
-                          This is a demo checkout. No real payment, tax or shipping charge is collected. Shipment updates are simulated.
+                          This is a demo checkout. No real payment, tax or
+                          shipping charge is collected. Shipment updates are
+                          simulated.
                         </p>
                       </div>
                     </form>
@@ -1006,10 +1182,64 @@ export default function LiveCustomerApp() {
             </p>
           </section>
         )}
+        {page === "updates" && (
+          <section className="page-shell">
+            <div className="eyebrow">YOUR ACTIVITY INBOX</div>
+            <h1>Every update, together.</h1>
+            <p>
+              Latest 50 shipment events and current return statuses across your
+              100 most recent orders. Carrier events are simulated. No email or
+              SMS is sent.
+            </p>
+            <button className="secondary" onClick={loadUpdates} disabled={busy}>
+              Refresh updates
+            </button>
+            {busy ? (
+              <p role="status">Loading updates…</p>
+            ) : !updates.length ? (
+              <div className="empty">
+                <h2>No updates yet.</h2>
+                <p>
+                  Shipment activity and return requests appear here as your
+                  orders progress.
+                </p>
+              </div>
+            ) : (
+              <ol className="updates-list">
+                {updates.map((u) => (
+                  <li key={u.update_id}>
+                    <span className="status-pill">{u.kind}</span>
+                    <div>
+                      <strong>{readable(u.headline)}</strong>
+                      <p>
+                        Order #{u.order_id} · {u.reference} ·{" "}
+                        {new Date(u.occurred_at).toLocaleString()}
+                      </p>
+                    </div>
+                    <button
+                      className="secondary"
+                      onClick={() => openOrder(u.order_id)}
+                    >
+                      View order #{u.order_id}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
         {page === "orders" && (
           <section className="page-shell">
             <div className="eyebrow">YOUR FIELDWORK</div>
             <h1>Your orders, in view.</h1>
+            <div className="notice">
+              <strong>Your order updates</strong>
+              <p>
+                Open an order to see its latest shipment events, cancellations
+                and return progress. Updates refresh when you open the order; no
+                email or SMS is sent.
+              </p>
+            </div>
             {busy ? (
               <p role="status">Loading your orders…</p>
             ) : !orders.length ? (
@@ -1089,6 +1319,40 @@ export default function LiveCustomerApp() {
                 fulfillment. No real payment was collected.
               </div>
             )}
+            {order.fulfillment && (
+              <section className="fulfillment-explainer">
+                <div className="eyebrow">HOW YOUR ORDER GETS TO YOU</div>
+                <h2>
+                  {order.fulfillment.estimates.length > 1
+                    ? "One order, separate packages"
+                    : "Your fulfillment plan"}
+                </h2>
+                <p>{order.fulfillment.explanation}</p>
+                <p className="small">
+                  Planning estimates assume one calendar day to prepare plus
+                  regional transit. They are simulated, may change, and are not
+                  carrier promises. Original planning dates can be past due
+                  until staff fulfill the order.
+                </p>
+                <div className="shipment-grid">
+                  {order.fulfillment.estimates.map((e) => (
+                    <div key={e.warehouse_id}>
+                      <strong>{e.warehouse_name}</strong>
+                      <p>
+                        Planning arrival:{" "}
+                        {new Date(e.estimated_arrival).toLocaleDateString()}
+                      </p>
+                      <p className="small">
+                        Illustrative shipping cost:{" "}
+                        {money(e.illustrative_cost_cents)} · Not charged
+                        {!e.regional_match &&
+                          " · Conservative estimate for an unknown region"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
             {planned.length > 0 && (
               <>
                 <h2 className="more">Reserved fulfillment plans</h2>
@@ -1142,6 +1406,18 @@ export default function LiveCustomerApp() {
                     {s.tracking_code && (
                       <p className="more">
                         Tracking code: {s.tracking_code} · Simulated carrier
+                      </p>
+                    )}
+                    {s.eta &&
+                      !["delivered", "cancelled"].includes(s.status) && (
+                        <p className="more">
+                          Estimated arrival:{" "}
+                          {new Date(s.eta).toLocaleDateString()} · Simulated
+                        </p>
+                      )}
+                    {s.delivered_at && (
+                      <p className="more">
+                        Delivered: {new Date(s.delivered_at).toLocaleString()}
                       </p>
                     )}
                     {s.items.map((i) => (
@@ -1262,6 +1538,17 @@ export default function LiveCustomerApp() {
                   order.returns.map((r) => (
                     <div className="manage-line" key={r.return_id}>
                       <strong>{r.rma_code}</strong>
+                      <p className="small">
+                        {["requested", "authorized", "in_transit"].includes(
+                          r.status,
+                        )
+                          ? "Next: the warehouse must receive your items before inspection."
+                          : r.status === "received"
+                            ? "Received at the warehouse. Inspection is next."
+                            : ["inspected", "closed"].includes(r.status)
+                              ? "Inspection is complete. No real refund or payment is processed in this demo."
+                              : "This request was rejected. Review its status with the team."}
+                      </p>
                       <p>
                         {readable(r.status)} ·{" "}
                         {r.items.reduce(

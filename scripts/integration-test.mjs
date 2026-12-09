@@ -5,6 +5,7 @@ try {
   await withPostgres(["customer_test", "manager_test"], async (url) => {
     const env = {
       ...process.env,
+      GEMINI_API_KEY: "",
       DATABASE_URL: url("customer_test"),
       CUSTOMER_TEST_DATABASE_URL: url("customer_test"),
       CUSTOMER_WAREHOUSE_TEST_URL: url("customer_test"),

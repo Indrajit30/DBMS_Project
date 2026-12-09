@@ -127,7 +127,9 @@ test("one production server connects customer, warehouse and manager workflows",
             .filter({ hasText: new RegExp("^order id\\s+" + id + "$") }),
         });
     async function warehouse(id: number) {
-      await staff.getByLabel("Warehouse ID").fill(String(id));
+      await staff
+        .getByLabel("Warehouse", { exact: true })
+        .selectOption(String(id));
       await staff
         .getByRole("button", { name: "Load queue", exact: true })
         .click();
@@ -334,8 +336,9 @@ test("one production server connects customer, warehouse and manager workflows",
       section("Transfers")
         .locator("article")
         .filter({
-          has: staff.locator("span").filter({
-            hasText: new RegExp("^transfer id\\s+" + transferId + "$"),
+          has: staff.getByRole("heading", {
+            name: `Transfer #${transferId}`,
+            exact: true,
           }),
         });
     await warehouse(1);
@@ -372,6 +375,20 @@ test("one production server connects customer, warehouse and manager workflows",
     await expect(
       manager.getByRole("heading", { name: "Audit trail", exact: true }),
     ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Order updates", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Every update, together." }),
+    ).toBeVisible();
+    await expect(page.locator(".updates-list li").first()).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.setViewportSize({ width: 1440, height: 1000 });
     expect(errors).toEqual([]);
   } finally {
     await staffContext.close();

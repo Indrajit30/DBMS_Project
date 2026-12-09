@@ -7,6 +7,7 @@ try {
     const port = await freePort(),
       env = {
         ...process.env,
+        GEMINI_API_KEY: "",
         NODE_ENV: "test",
         DATABASE_URL: url("final_demo"),
         PORT: String(port),

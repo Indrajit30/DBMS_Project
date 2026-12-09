@@ -1,3 +1,6 @@
+import { listPurchases } from "../modules/replenishment/service.js";
+import { warehousePurchases } from "../modules/replenishment/routes.js";
+import { shippingEstimate, estimatedArrival } from "../shared/fulfillment.js";
 import { recordShipmentEvent } from "./tracking.js";
 import { requireDispatchableLot } from "../shared/dispatch.js";
 import { Router } from "express";
@@ -12,12 +15,25 @@ import { pool } from "../db/pool.js";
 import { ApiError } from "../shared/errors.js";
 
 export const warehouseRouter = Router();
+warehouseRouter.get(
+  "/locations",
+  requireAuth,
+  requireRoles("warehouse_employee", "manager"),
+  async (req, res) => {
+    const result = await pool.query(
+      "SELECT warehouse_id::float8 AS warehouse_id,name,region,code FROM warehouses WHERE is_active AND ($1::boolean OR warehouse_id=ANY($2::bigint[])) ORDER BY warehouse_id",
+      [req.auth!.role === "manager", req.auth!.warehouseIds],
+    );
+    res.json({ data: result.rows });
+  },
+);
 warehouseRouter.use(
   "/:warehouseId",
   requireAuth,
   requireRoles("warehouse_employee", "manager"),
   requireWarehouseScope(),
 );
+warehouseRouter.use("/:warehouseId/purchases", warehousePurchases);
 const conflict = (message: string) => new ApiError(409, "CONFLICT", message);
 function positive(value: unknown) {
   const id = z.coerce.number().int().positive().safe().safeParse(value);
@@ -28,26 +44,41 @@ function positive(value: unknown) {
 
 warehouseRouter.get("/:warehouseId/queue", async (req, res) => {
   const wh = positive(req.params.warehouseId);
-  const orderId = req.query.order_id === undefined ? null : positive(req.query.order_id);
+  const orderId =
+    req.query.order_id === undefined ? null : positive(req.query.order_id);
   const queries = {
     orders:
-      "SELECT DISTINCT order_id FROM allocations WHERE warehouse_id=$1 AND allocated_quantity>released_quantity+shipped_quantity AND ($2::bigint IS NULL OR order_id=$2) ORDER BY order_id LIMIT 100",
+      "SELECT a.order_id::float8 AS order_id,min(o.placed_at) AS placed_at,sum(a.allocated_quantity-a.released_quantity-a.shipped_quantity)::int AS reserved_units,string_agg(DISTINCT p.name, ', ' ORDER BY p.name) AS products FROM allocations a JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE a.warehouse_id=$1 AND a.allocated_quantity>a.released_quantity+a.shipped_quantity AND ($2::bigint IS NULL OR a.order_id=$2) GROUP BY a.order_id ORDER BY a.order_id DESC LIMIT 100",
     shipments:
-      "SELECT shipment_id,order_id,status FROM shipments WHERE warehouse_id=$1 AND status IN ('pending','packed','shipped','in_transit') AND ($2::bigint IS NULL OR order_id=$2) ORDER BY shipment_id LIMIT 100",
+      "SELECT shipment_id,order_id,status,tracking_code,shipped_at,eta FROM shipments WHERE warehouse_id=$1 AND status IN ('pending','packed','shipped','in_transit') AND ($2::bigint IS NULL OR order_id=$2) ORDER BY shipment_id DESC LIMIT 100",
     transfers:
-      "SELECT t.transfer_id,t.status,t.source_warehouse_id,t.destination_warehouse_id,i.transfer_item_id,i.quantity-i.received_quantity AS remaining FROM transfers t JOIN transfer_items i USING(transfer_id) WHERE $1 IN(t.source_warehouse_id,t.destination_warehouse_id) AND status IN ('approved','picking','in_transit','partially_received') ORDER BY transfer_id,transfer_item_id LIMIT 100",
+      "SELECT t.transfer_id,t.status,t.source_warehouse_id,t.destination_warehouse_id,sw.name AS source_name,dw.name AS destination_name,i.transfer_item_id,i.quantity-i.received_quantity AS remaining FROM transfers t JOIN transfer_items i USING(transfer_id) JOIN warehouses sw ON sw.warehouse_id=t.source_warehouse_id JOIN warehouses dw ON dw.warehouse_id=t.destination_warehouse_id WHERE $1 IN(t.source_warehouse_id,t.destination_warehouse_id) AND status IN ('approved','picking','in_transit','partially_received') ORDER BY transfer_id,transfer_item_id LIMIT 100",
     returns:
-      "SELECT r.rma_code,i.return_item_id,i.requested_quantity,i.received_quantity,i.disposition FROM return_items i JOIN returns r USING(return_id) JOIN shipment_items s USING(shipment_item_id) WHERE s.warehouse_id=$1 AND i.disposition IS NULL AND r.status<>'rejected' ORDER BY i.return_item_id LIMIT 100",
+      "SELECT r.rma_code,i.return_item_id,i.requested_quantity,i.received_quantity,i.disposition,p.name AS product_name FROM return_items i JOIN returns r USING(return_id) JOIN shipment_items s USING(shipment_item_id) JOIN lots l ON l.lot_id=s.lot_id JOIN products p ON p.product_id=l.product_id WHERE s.warehouse_id=$1 AND i.disposition IS NULL AND r.status<>'rejected' AND ($2::bigint IS NULL OR r.order_id=$2) ORDER BY i.return_item_id LIMIT 100",
     history:
       "SELECT event_type,lot_id,on_hand_delta,reserved_delta,unavailable_delta,occurred_at FROM stock_movements WHERE warehouse_id=$1 ORDER BY occurred_at DESC,movement_id DESC LIMIT 50",
   };
   const entries = await Promise.all(
     Object.entries(queries).map(async ([name, sql]) => [
       name,
-      (await pool.query(sql, name === "orders" || name === "shipments" ? [wh, orderId] : [wh])).rows,
+      (
+        await pool.query(
+          sql,
+          name === "orders" || name === "shipments" || name === "returns"
+            ? [wh, orderId]
+            : [wh],
+        )
+      ).rows,
     ]),
   );
-  res.json({ data: Object.fromEntries(entries) });
+  res.json({
+    data: {
+      ...Object.fromEntries(entries),
+      purchases: (await listPurchases(wh, true)).filter((po) =>
+        ["submitted", "partially_received"].includes(po.status),
+      ),
+    },
+  });
 });
 
 warehouseRouter.post("/:warehouseId/orders/:orderId/pack", async (req, res) => {
@@ -65,9 +96,14 @@ warehouseRouter.post("/:warehouseId/orders/:orderId/pack", async (req, res) => {
             WHERE si.shipment_id=s.shipment_id AND a.allocated_quantity-a.shipped_quantity-a.released_quantity <
               (SELECT sum(other.quantity) FROM shipment_items other JOIN shipments os USING(shipment_id)
                WHERE other.allocation_id=a.allocation_id AND os.status IN ('pending','packed')))
-        RETURNING shipment_id`, [wh, order]);
+        RETURNING shipment_id`,
+      [wh, order],
+    );
     for (const row of stale.rows) {
-      await db.query("INSERT INTO shipment_events(shipment_id,event_type,occurred_at) VALUES ($1,'reservation_changed',now())", [row.shipment_id]);
+      await db.query(
+        "INSERT INTO shipment_events(shipment_id,event_type,occurred_at) VALUES ($1,'reservation_changed',now())",
+        [row.shipment_id],
+      );
     }
     const lines = await db.query(
       `SELECT a.*,allocated_quantity-released_quantity-shipped_quantity-
@@ -78,9 +114,13 @@ warehouseRouter.post("/:warehouseId/orders/:orderId/pack", async (req, res) => {
     );
     const pending = lines.rows.filter((line) => Number(line.outstanding) > 0);
     if (!pending.length) {
-      const prior = await db.query("SELECT shipment_id,status FROM shipments WHERE order_id=$1 AND warehouse_id=$2 AND status IN ('packed','pending') ORDER BY shipment_id LIMIT 1",[order,wh]);
-      if(prior.rowCount) return prior.rows[0];
-      if(stale.rowCount) return {shipment_id:stale.rows[0].shipment_id,status:"cancelled"};
+      const prior = await db.query(
+        "SELECT shipment_id,status FROM shipments WHERE order_id=$1 AND warehouse_id=$2 AND status IN ('packed','pending') ORDER BY shipment_id LIMIT 1",
+        [order, wh],
+      );
+      if (prior.rowCount) return prior.rows[0];
+      if (stale.rowCount)
+        return { shipment_id: stale.rows[0].shipment_id, status: "cancelled" };
       throw conflict("No unpacked reserved items at this warehouse");
     }
     const shipment = (
@@ -144,7 +184,7 @@ warehouseRouter.post(
       if (!lines.rowCount) throw conflict("Shipment has no items");
       for (const line of lines.rows) {
         const qty = line.quantity;
-        await requireDispatchableLot(db,line.lot_id);
+        await requireDispatchableLot(db, line.lot_id);
         const allocation = await db.query(
           "UPDATE allocations SET shipped_quantity=shipped_quantity+$2,status=CASE WHEN shipped_quantity+released_quantity+$2=allocated_quantity THEN 'shipped' ELSE 'partially_shipped' END,updated_at=now() WHERE allocation_id=$1 AND allocated_quantity-released_quantity-shipped_quantity >= $2",
           [line.allocation_id, qty],
@@ -170,8 +210,26 @@ warehouseRouter.post(
         );
       }
       await db.query(
-        "UPDATE shipments SET status='shipped',shipped_at=now() WHERE shipment_id=$1",
-        [id],
+        "UPDATE shipments SET status='shipped',shipped_at=now(),eta=$2,tracking_code=COALESCE(tracking_code,'SIM-'||shipment_id::text) WHERE shipment_id=$1",
+        [
+          id,
+          await (async () => {
+            const info = (
+              await db.query(
+                "SELECT w.region,o.destination_region,o.service_level FROM orders o CROSS JOIN warehouses w WHERE o.order_id=$1 AND w.warehouse_id=$2",
+                [order, wh],
+              )
+            ).rows[0];
+            return estimatedArrival(
+              new Date(),
+              shippingEstimate(
+                info.region,
+                info.destination_region,
+                info.service_level,
+              ).transit_days,
+            );
+          })(),
+        ],
       );
       await db.query(
         "INSERT INTO shipment_events(shipment_id,event_type,occurred_at) VALUES ($1,'shipped',now())",
@@ -301,4 +359,7 @@ warehouseRouter.post(
   },
 );
 
-warehouseRouter.post("/:warehouseId/shipments/:shipmentId/events", recordShipmentEvent);
+warehouseRouter.post(
+  "/:warehouseId/shipments/:shipmentId/events",
+  recordShipmentEvent,
+);

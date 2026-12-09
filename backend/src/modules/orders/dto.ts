@@ -28,6 +28,7 @@ export interface Allocation {
   lot_code: string;
   warehouse_id: number;
   warehouse_name: string;
+  warehouse_region: string;
   allocated_quantity: number;
   shipped_quantity: number;
   released_quantity: number;
@@ -72,6 +73,17 @@ export interface ReturnResource {
   }>;
 }
 export interface OrderDetail {
+  fulfillment?: {
+    policy: string;
+    explanation: string;
+    estimates: {
+      warehouse_id: number;
+      warehouse_name: string;
+      estimated_arrival: string;
+      illustrative_cost_cents: number;
+      regional_match: boolean;
+    }[];
+  };
   return_window_days: number;
   order_id: number;
   status: string;
@@ -106,4 +118,13 @@ export interface Availability {
     region: string;
     available_quantity: number;
   }>;
+}
+
+export interface CustomerUpdate {
+  update_id: string;
+  order_id: number;
+  kind: "shipment" | "return";
+  headline: string;
+  occurred_at: string;
+  reference: string;
 }

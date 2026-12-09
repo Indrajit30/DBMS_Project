@@ -103,3 +103,5 @@ For the December 10 presentation, see the [recent demo orders and store refresh]
 - [Shared API/database contract](docs/INTEGRATION_CONTRACT.md), [typed schema and ER model](docs/midterm/ER_SCHEMA.md).
 
 The source branches retain each member's work. Integration changes are prepared for review on `integration/final`; main is not merged automatically. The public Render/Azure application and fictional role accounts are now published above. PR review/merge, team rehearsal and course submission remain team actions.
+
+Connected operations: [warehouse tasks, manager control center, supplier purchasing, customer updates and optional Gemini setup](docs/final/OPERATIONS_UPGRADE.md).

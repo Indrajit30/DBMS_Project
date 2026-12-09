@@ -1,3 +1,9 @@
+import type { PurchaseOrder } from "../../../../../backend/src/shared/replenishment";
+import type {
+  OperationsSnapshot,
+  OperationsBriefing,
+} from "../../../../../backend/src/shared/operations";
+export type { OperationsSnapshot, OperationsBriefing };
 // Response shapes for /api/manager. Keep in step with backend/src/modules/manager/dto.ts.
 export type Stage =
   | "open"
@@ -172,6 +178,15 @@ export type Manager = { user_id: string; email: string };
 export interface ManagerApi {
   readonly illustrative: boolean;
   login(email: string, password: string): Promise<Session>;
+  purchases?(): Promise<PurchaseOrder[]>;
+  submitPurchase?(input: {
+    warehouse_id: number;
+    supplier_name: string;
+    expected_on?: string;
+    items: { product_id: number; quantity: number }[];
+  }): Promise<{ purchase_order_id: number }>;
+  operations?(): Promise<OperationsSnapshot>;
+  briefing?(): Promise<OperationsBriefing>;
   overview(): Promise<Overview>;
   scan(): Promise<{ opened: number; updated: number; cleared: number }>;
   alerts(filter: { type?: string; active?: boolean }): Promise<AlertSummary[]>;

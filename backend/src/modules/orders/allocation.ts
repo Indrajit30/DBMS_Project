@@ -15,9 +15,14 @@ export type PlannedAllocation = {
 export function planAllocation(
   lines: RequestedLine[],
   balances: Balance[],
+  warehousePreference: number[] = [],
 ): PlannedAllocation[] {
+  const rank = (id: number) => {
+    const i = warehousePreference.indexOf(id);
+    return i < 0 ? Number.MAX_SAFE_INTEGER : i;
+  };
   const warehouses = [...new Set(balances.map((b) => b.warehouse_id))].sort(
-    (a, b) => a - b,
+    (a, b) => rank(a) - rank(b) || a - b,
   );
   const stock = (id: number, w: number) =>
     balances
@@ -33,7 +38,9 @@ export function planAllocation(
       single === undefined
         ? [...warehouses].sort(
             (a, b) =>
-              stock(line.product_id, b) - stock(line.product_id, a) || a - b,
+              stock(line.product_id, b) - stock(line.product_id, a) ||
+              rank(a) - rank(b) ||
+              a - b,
           )
         : [single];
     for (const warehouse of sources) {

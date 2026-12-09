@@ -29,3 +29,7 @@ The catalog now loads all categories/counts from a dedicated API rather than lea
 ## Scope discussion
 
 See NEXT_LEVEL.md. The recommended additional complete workflow is stock counting → discrepancy submission → manager approval → safe stock adjustment and audit. Existing cycle-count tables can support the foundation, but this workflow is still proposed and must not be presented as implemented.
+
+## Expanded operations demonstration
+
+The [connected operations guide](OPERATIONS_UPGRADE.md) includes the new manager-to-warehouse supplier purchasing demonstration, partial receipt checks, customer comparison/inbox, and optional Gemini setup. This workflow uses existing tables and preserves the historical order dates. Use a fictional supplier and batch code; receipt records add actual demo inventory.

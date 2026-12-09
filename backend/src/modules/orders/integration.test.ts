@@ -373,6 +373,33 @@ test(
       });
     }
     await t.test(
+      "activity inbox includes only the authenticated customer's updates",
+      async () => {
+        const p = await product([2, 0, 0]);
+        const o = await createOrder(actor, body(p.id, 1), randomUUID());
+        const shipment = (
+          await pool.query(
+            "INSERT INTO shipments(order_id,warehouse_id,status) VALUES($1,$2,'packed') RETURNING shipment_id",
+            [o.order.order_id, warehouses[0]],
+          )
+        ).rows[0];
+        await pool.query(
+          "INSERT INTO shipment_events(shipment_id,event_type,occurred_at) VALUES($1,'packed',now())",
+          [shipment.shipment_id],
+        );
+        const mine = await request("/api/orders/updates", actor);
+        assert.equal(mine.status, 200);
+        assert(
+          mine.data.data.some((u: any) => u.order_id === o.order.order_id),
+        );
+        const theirs = await request("/api/orders/updates", other);
+        assert.equal(theirs.status, 200);
+        assert(
+          !theirs.data.data.some((u: any) => u.order_id === o.order.order_id),
+        );
+      },
+    );
+    await t.test(
       "partial cancellation excludes shipped units, releases stock, and replays safely",
       async () => {
         const p = await product([5, 0, 0]);

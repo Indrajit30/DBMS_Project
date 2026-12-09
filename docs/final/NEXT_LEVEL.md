@@ -2,7 +2,7 @@
 
 The professor's feedback in the supplied project summary asks for operational risk, evidence and corrective action beyond inventory/order CRUD. Existing implemented depth already includes atomic lot-level reservations, split shipment fulfillment, returns/inspection, manager risk detection, protected transfer approvals, quarantine/reallocation, audit and a real million-row deployment. Demonstrate these as one connected story rather than three disconnected portals.
 
-The additions below are proposals, not implemented features. Add one complete workflow with permissions, state transitions, ledger effects, retries and a measurable failure case before expanding further.
+The cycle-count and recall additions below remain proposals. Supplier purchasing and partial receiving have now been implemented; see [the connected operations upgrade](OPERATIONS_UPGRADE.md). Add one complete workflow with permissions, state transitions, ledger effects, retries and a measurable failure case before expanding further.
 
 ## Priority after the quoted professor feedback
 
@@ -20,9 +20,9 @@ Required tests: staff cannot count another warehouse or approve their own adjust
 
 Why it strengthens the database scope: a new two-role approval workflow, snapshot consistency, derived variance, multi-row atomicity, authorization and immutable accounting. It is a concrete new business process, not another chart.
 
-## Next option: purchase orders and inbound receiving
+## Implemented: purchase orders and inbound receiving
 
-Manager creates/submits a supplier purchase order for a warehouse; staff receive partial quantities into identified lots; outstanding quantities and PO state update atomically. Reuse purchase_orders and po_items, which currently contain synthetic history. Connect a manager low-stock recommendation to a PO when no safe interwarehouse transfer is available.
+The live module now lets a manager submit a supplier purchase order for a warehouse; staff receive partial quantities into identified lots; outstanding quantities and PO state update atomically. Reuse purchase_orders and po_items, which also retain their synthetic history. Connect a manager low-stock recommendation to a PO when no safe interwarehouse transfer is available.
 
 Required rules: submitted POs only; never receive beyond ordered quantity; idempotent partial receipts; exact lot/product consistency; held/expired receipts remain unavailable; every receipt and audit entry commits with the PO counters. The existing one-product-per-PO item model supports only one lot_id per line, so multiple supplier batches on one line require an explicitly reviewed contract/schema extension rather than an incompatible shortcut.
 
@@ -37,6 +37,6 @@ Customer communications should remain simulated unless explicitly authorized; a 
 1. Use a single narrative: customer reserves a split order; staff fulfill it; a customer return adds quality evidence; manager contains the lot and safely reallocates unshipped obligations. Explain the database transaction boundary at each handoff.
 2. Show a real failure/retry: competing last-stock reservations, a stale packed shipment after quarantine, or repeat receipt. State the actual tested result.
 3. Show the measured million-row evidence and live URL. Historical data is necessary for demand/risk analysis; do not rewrite it to look recent.
-4. If adding scope, implement the cycle-count workflow first. Keep purchase orders and recall cases clearly labeled proposed until their APIs, UI and tests exist. Avoid adding real payments/carriers or an unvalidated AI forecast just for a longer feature list.
+4. If adding scope, implement the cycle-count workflow first. Demonstrate the implemented purchasing workflow; keep cycle counts and recall-case extensions labeled proposed. Avoid adding real payments/carriers or an unvalidated AI forecast just for a longer feature list.
 
 No savings, emissions reductions, prediction accuracy or commercial superiority are claimed without measurements.
