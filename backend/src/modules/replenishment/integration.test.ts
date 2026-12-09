@@ -342,6 +342,34 @@ test(
       },
     );
     await t.test(
+      "warehouse history preserves the global latest fifty across lots",
+      async () => {
+        await pool.query(
+          `INSERT INTO stock_movements(warehouse_id,lot_id,event_type,on_hand_delta,reference_type,reference_id,idempotency_key,occurred_at)
+        SELECT $1::bigint,$2::bigint,'history_probe',CASE WHEN n%2=0 THEN -1 ELSE 1 END,'test_probe',$2::bigint,'history-probe:'||($2::bigint)::text||':'||n,now()-make_interval(secs=>80-n) FROM generate_series(1,80) n`,
+          [s.A, s.mouseLot],
+        );
+        await pool.query(
+          `INSERT INTO stock_movements(warehouse_id,lot_id,event_type,on_hand_delta,reference_type,reference_id,idempotency_key,occurred_at)
+        SELECT $1::bigint,$2::bigint,'history_probe',CASE WHEN n%2=0 THEN -1 ELSE 1 END,'test_probe',$2::bigint,'history-probe:'||($2::bigint)::text||':'||n,now()-make_interval(secs=>80-n) FROM generate_series(1,80) n`,
+          [s.A, s.b17],
+        );
+        const expected = (
+          await pool.query(
+            "SELECT event_type,lot_id,on_hand_delta,reserved_delta,unavailable_delta,occurred_at FROM stock_movements WHERE warehouse_id=$1 ORDER BY occurred_at DESC,movement_id DESC LIMIT 50",
+            [s.A],
+          )
+        ).rows;
+        const actual = await api(`warehouse/${s.A}/queue`, undefined, "staff");
+        assert.equal(actual.status, 200);
+        assert.deepEqual(
+          actual.body.data.history,
+          JSON.parse(JSON.stringify(expected)),
+        );
+        assert.equal(actual.body.data.history.length, 50);
+      },
+    );
+    await t.test(
       "operations snapshot and no-key briefing are usable without Gemini",
       async () => {
         const result = await api("manager/operations");

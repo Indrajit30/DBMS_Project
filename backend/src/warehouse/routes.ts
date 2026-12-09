@@ -1,3 +1,4 @@
+import { RECENT_WAREHOUSE_HISTORY, warehouseOrdersSql } from "./queries.js";
 import { listPurchases } from "../modules/replenishment/service.js";
 import { warehousePurchases } from "../modules/replenishment/routes.js";
 import { shippingEstimate, estimatedArrival } from "../shared/fulfillment.js";
@@ -47,16 +48,14 @@ warehouseRouter.get("/:warehouseId/queue", async (req, res) => {
   const orderId =
     req.query.order_id === undefined ? null : positive(req.query.order_id);
   const queries = {
-    orders:
-      "SELECT a.order_id::float8 AS order_id,min(o.placed_at) AS placed_at,sum(a.allocated_quantity-a.released_quantity-a.shipped_quantity)::int AS reserved_units,string_agg(DISTINCT p.name, ', ' ORDER BY p.name) AS products FROM allocations a JOIN orders o USING(order_id) JOIN products p USING(product_id) WHERE a.warehouse_id=$1 AND a.allocated_quantity>a.released_quantity+a.shipped_quantity AND ($2::bigint IS NULL OR a.order_id=$2) GROUP BY a.order_id ORDER BY a.order_id DESC LIMIT 100",
+    orders: warehouseOrdersSql(orderId !== null),
     shipments:
       "SELECT shipment_id,order_id,status,tracking_code,shipped_at,eta FROM shipments WHERE warehouse_id=$1 AND status IN ('pending','packed','shipped','in_transit') AND ($2::bigint IS NULL OR order_id=$2) ORDER BY shipment_id DESC LIMIT 100",
     transfers:
       "SELECT t.transfer_id,t.status,t.source_warehouse_id,t.destination_warehouse_id,sw.name AS source_name,dw.name AS destination_name,i.transfer_item_id,i.quantity-i.received_quantity AS remaining FROM transfers t JOIN transfer_items i USING(transfer_id) JOIN warehouses sw ON sw.warehouse_id=t.source_warehouse_id JOIN warehouses dw ON dw.warehouse_id=t.destination_warehouse_id WHERE $1 IN(t.source_warehouse_id,t.destination_warehouse_id) AND status IN ('approved','picking','in_transit','partially_received') ORDER BY transfer_id,transfer_item_id LIMIT 100",
     returns:
       "SELECT r.rma_code,i.return_item_id,i.requested_quantity,i.received_quantity,i.disposition,p.name AS product_name FROM return_items i JOIN returns r USING(return_id) JOIN shipment_items s USING(shipment_item_id) JOIN lots l ON l.lot_id=s.lot_id JOIN products p ON p.product_id=l.product_id WHERE s.warehouse_id=$1 AND i.disposition IS NULL AND r.status<>'rejected' AND ($2::bigint IS NULL OR r.order_id=$2) ORDER BY i.return_item_id LIMIT 100",
-    history:
-      "SELECT event_type,lot_id,on_hand_delta,reserved_delta,unavailable_delta,occurred_at FROM stock_movements WHERE warehouse_id=$1 ORDER BY occurred_at DESC,movement_id DESC LIMIT 50",
+    history: RECENT_WAREHOUSE_HISTORY,
   };
   const entries = await Promise.all(
     Object.entries(queries).map(async ([name, sql]) => [

@@ -24,7 +24,10 @@ app.use(express.json({ limit: "1mb" }));
 app.get("/api/health", async (_request, response, next) => {
   try {
     await pool.query("SELECT 1");
-    response.json({ status: "ok" });
+    response.json({
+      status: "ok",
+      revision: process.env.RENDER_GIT_COMMIT ?? null,
+    });
   } catch (error) {
     next(error);
   }

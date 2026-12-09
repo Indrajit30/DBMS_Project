@@ -78,10 +78,16 @@ Provider calls are explicitly requested by a manager, share an in-flight request
 ## Verification
 
 - Typecheck and production build passed.
-- 71 isolated PostgreSQL/unit checks passed, zero failures/skips; existing standalone warehouse runner passed.
+- 72 isolated PostgreSQL/unit checks passed, zero failures/skips; existing standalone warehouse runner passed.
 - Both production-browser journeys passed: existing customer/warehouse/manager workflow plus purchasing/partial receipt, comparison, factual briefing, inbox and mobile overflow checks.
 - AI tests use mocked provider replies: no-key behavior, aggregate-only payload, concurrent request sharing/cache, quota fallback and incomplete-response fallback. No real Gemini key was available.
 - Read-only Azure operations query passed on the complete dataset in about 2.5 seconds, including connection setup: three waiting presentation orders, zero current delay signals, zero pending returns and zero transfers in transit at verification. This is one observed run, not a latency guarantee.
 - Supplier concurrency checks cover same-key duplication, changed-payload conflict, independent competing over-receipts, inactive/scope checks, one-batch constraints, expiry holds, quarantine receipt/release and ledger reconciliation.
 
 Screenshots are in docs/final/screenshots; all browser mutations used a disposable local database. The Azure performance check only read records. Stock-history dates were preserved.
+
+## Warehouse query follow-up
+
+The first live smoke check passed once the timeout allowed the full dataset to load. Query-plan inspection then identified a full ledger scan and an order lookup using a non-leading index column. The queue now uses the existing order-item indexes for an order lookup and the existing per-balance ledger index to merge the newest 50 events. The stock-movement foreign key guarantees every event has a balance, so taking the newest 50 per balance preserves the global newest 50, including ties resolved by movement ID. A regression inserts interleaved, balanced ledger activity across lots and verifies the API against the complete ordered result.
+
+Observed read-only Azure measurements: the original history query took 8,780.8 ms, followed by an indexed query at 240.8 ms with warmed pages. An earlier first indexed read took 5,351.9 ms; cache state matters, so these are examples rather than a speed or latency guarantee. The indexed single-order lookup executed in 1.2 ms, excluding network/connection setup. No index or schema migration was added. `/api/health` now includes Render's deployed Git revision (or null outside Render) to make release verification explicit.

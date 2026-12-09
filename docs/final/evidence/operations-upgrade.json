@@ -1,10 +1,10 @@
 {
-  "verified_at": "2026-12-09T01:15:33.473416+00:00",
+  "verified_at": "2026-12-09T01:24:21.084359+00:00",
   "local": {
     "typecheck": "passed",
     "production_build": "passed",
     "isolated_database_unit_checks": {
-      "passed": 71,
+      "passed": 72,
       "failed": 0,
       "skipped": 0
     },
@@ -29,5 +29,19 @@
     "Regional cost and ETA are fictional planning estimates; no real payments or carriers",
     "Supplier receipts use one batch per PO product line",
     "No historical order dates modified"
-  ]
+  ],
+  "warehouse_query_measurements": {
+    "original_history_execution_ms": 8780.809,
+    "indexed_history_first_execution_ms": 5351.872,
+    "indexed_history_warmed_execution_ms": 240.846,
+    "single_order_lookup_execution_ms": 1.165,
+    "caveat": "Read-only EXPLAIN ANALYZE samples; cache and connection state differ; not a latency guarantee"
+  },
+  "first_public_release": {
+    "commit": "6a68ad8",
+    "role_api_checks": 8,
+    "browser": "passed",
+    "javascript_errors": 0,
+    "mutations": "demo authentication only"
+  }
 }
