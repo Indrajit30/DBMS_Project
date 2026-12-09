@@ -132,6 +132,19 @@ test("one production server connects customer, warehouse and manager workflows",
         .getByRole("button", { name: "Load queue", exact: true })
         .click();
     }
+    // Exercise the cross-portal race: a click is not a committed delivery event.
+    await staff.route(
+      "**/api/warehouse/*/shipments/*/events",
+      async (route) => {
+        if (
+          route.request().method() === "POST" &&
+          route.request().postDataJSON()?.event_type === "delivered"
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        await route.continue();
+      },
+    );
     async function dispatch(id: number) {
       await orderRow("Shipments", id)
         .getByRole("button", { name: "Dispatch shipment", exact: true })
@@ -139,9 +152,23 @@ test("one production server connects customer, warehouse and manager workflows",
       await orderRow("Shipments", id)
         .getByRole("button", { name: "Simulate in transit", exact: true })
         .click();
+      const delivered = staff.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          /\/api\/warehouse\/\d+\/shipments\/\d+\/events$/.test(
+            new URL(response.url()).pathname,
+          ) &&
+          response.request().postDataJSON()?.event_type === "delivered",
+      );
       await orderRow("Shipments", id)
         .getByRole("button", { name: "Simulate delivery", exact: true })
         .click();
+      const response = await delivered;
+      expect(response.status()).toBe(200);
+      expect((await response.json()).data.status).toBe("delivered");
+      await expect(
+        staff.getByRole("button", { name: "Load queue", exact: true }),
+      ).toBeEnabled();
     }
     for (const wh of [1, 2]) {
       await warehouse(wh);
