@@ -145,6 +145,24 @@ test("one production server connects customer, warehouse and manager workflows",
         await route.continue();
       },
     );
+    await staff.route("**/api/warehouse/*/orders/*/pack", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      await route.continue();
+    });
+    async function pack(id: number) {
+      const committed = staff.waitForResponse(
+        (response) =>
+          response.request().method() === "POST" &&
+          new URL(response.url()).pathname.endsWith(`/orders/${id}/pack`),
+      );
+      await orderRow("Orders", id)
+        .getByRole("button", { name: "Pick and pack", exact: true })
+        .click();
+      expect((await committed).status()).toBe(200);
+      await expect(
+        staff.getByRole("button", { name: "Load queue", exact: true }),
+      ).toBeEnabled();
+    }
     async function dispatch(id: number) {
       await orderRow("Shipments", id)
         .getByRole("button", { name: "Dispatch shipment", exact: true })
@@ -172,9 +190,7 @@ test("one production server connects customer, warehouse and manager workflows",
     }
     for (const wh of [1, 2]) {
       await warehouse(wh);
-      await orderRow("Orders", oid)
-        .getByRole("button", { name: "Pick and pack", exact: true })
-        .click();
+      await pack(oid);
       if (wh === 1) {
         await page
           .getByRole("button", { name: "Refresh order & tracking" })
@@ -226,9 +242,7 @@ test("one production server connects customer, warehouse and manager workflows",
     await warehouse(1);
     await staff.getByLabel("Order ID (optional)").fill(String(chargerOrder));
     await warehouse(1);
-    await orderRow("Orders", chargerOrder)
-      .getByRole("button", { name: "Pick and pack", exact: true })
-      .click();
+    await pack(chargerOrder);
     await expect(orderRow("Shipments", chargerOrder)).toBeVisible();
     await staff.screenshot({
       path: "artifacts/browser/06-warehouse-queue.png",
@@ -294,9 +308,7 @@ test("one production server connects customer, warehouse and manager workflows",
       page.getByText(/3 in canceled pack · Not shipped/),
     ).toBeVisible();
     await warehouse(1);
-    await orderRow("Orders", chargerOrder)
-      .getByRole("button", { name: "Pick and pack", exact: true })
-      .click();
+    await pack(chargerOrder);
     await dispatch(chargerOrder);
     await page
       .getByRole("button", { name: "Refresh order & tracking" })
