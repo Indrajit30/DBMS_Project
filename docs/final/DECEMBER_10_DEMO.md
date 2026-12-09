@@ -18,6 +18,8 @@ These orders are intentionally unshipped, with real stock reservations. Sign in 
 
 Evidence: `docs/final/evidence/presentation-refresh-2026-12-08.json` includes before/after timestamps, changed category metadata, fresh order allocations and inventory-bound verification. 440 categories were corrected; the six active category counts are audio 67, connectivity 68, input 68, power 101, storage 33, workspace 168.
 
+The updated store is deployed at [the public shop](https://multiwarehouse.onrender.com/shop/). Public category/filter/image/mobile checks passed; see `docs/final/evidence/public-store-refresh.json`. The hosted database now has 1,000,507 order items after the four new presentation-order lines, with zero ledger mismatches.
+
 ## Store improvements
 
 The old category formula multiplied the product ID by three modulo six, selecting only two categories; product type and category were unrelated. The generator now maps each product family to its actual category, and the existing Azure catalog was corrected transactionally with audit entries. IDs, SKUs, prices and inventory were preserved by that metadata correction.

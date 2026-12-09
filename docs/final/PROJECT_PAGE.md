@@ -34,6 +34,10 @@ The planned scene provides A=60, B=2 and C=15 days of stock, plus a lot B17 retu
 
 ![Transfer received and alert resolved](screenshots/05-transfer-resolved.png)
 
+## December 10 demonstration
+
+The store now has six correctly classified collections, original illustrative product imagery, and price/availability filters. Fresh pending presentation orders 400504–400506 demonstrate single-warehouse, split and multi-item reservations with actual December 8 New York timestamps; older history is preserved. See [the presentation walkthrough](DECEMBER_10_DEMO.md). Proposed scope extensions, led by cycle-count reconciliation, are clearly separated in [the roadmap](NEXT_LEVEL.md).
+
 ## Reproduction and evidence
 
 Run `npm ci && npm run demo` with Node 22.18+ and PostgreSQL tools to start a disposable demonstration. Purpose-created fictional accounts and role-specific instructions are in the root README and [customer](guides/customer.md), [warehouse](guides/warehouse.md), and [manager](guides/manager.md) guides.

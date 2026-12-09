@@ -1,0 +1,35 @@
+{
+  "checked_at": "2026-12-09T00:24:14.758Z",
+  "url": "https://multiwarehouse.onrender.com/shop/",
+  "categories": [
+    {
+      "category": "audio",
+      "total": 67
+    },
+    {
+      "category": "connectivity",
+      "total": 68
+    },
+    {
+      "category": "input",
+      "total": 68
+    },
+    {
+      "category": "power",
+      "total": 101
+    },
+    {
+      "category": "storage",
+      "total": 33
+    },
+    {
+      "category": "workspace",
+      "total": 168
+    }
+  ],
+  "price_stock_filter": true,
+  "image_assets": 17,
+  "mobile_no_overflow": true,
+  "browser_errors": [],
+  "scope": "Public catalog/API and browser checks. No order or inventory writes."
+}
