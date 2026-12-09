@@ -95,6 +95,8 @@ Alternatively, copy root `.env.example` to `.env`, set fresh URL-safe database/p
 
 ## Final handoff
 
+For the December 10 presentation, see the [recent demo orders and store refresh](docs/final/DECEMBER_10_DEMO.md) and [proposed scope expansion](docs/final/NEXT_LEVEL.md). The scope expansion is a roadmap, not an implemented feature claim.
+
 - [Integration and verification](docs/final/VERIFICATION.md), [release checklist](docs/final/HANDOFF.md), and [12-minute team pitch](docs/final/PITCH_SCRIPT.md).
 - [Customer guide](docs/final/guides/customer.md), [warehouse guide](docs/final/guides/warehouse.md), [manager guide](docs/final/guides/manager.md).
 - [Project page material](docs/final/PROJECT_PAGE.md), [deployment instructions](docs/final/DEPLOYMENT.md).

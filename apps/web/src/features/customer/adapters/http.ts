@@ -68,8 +68,16 @@ export function createCustomerApi(
         method: "POST",
         body: JSON.stringify(input),
       }),
+    categories: () =>
+      request<{
+        data: { category: string; product_count: number }[];
+        total: number;
+      }>("/products/categories"),
     products: (query: string, signal?: AbortSignal) =>
-      request<ListResponse<ProductSummary>>("/products?" + query, { signal }),
+      request<ListResponse<ProductSummary> & { page: { total: number } }>(
+        "/products?" + query,
+        { signal },
+      ),
     product: (id: number) => request<ProductSummary>(`/products/${id}`),
     availability: (id: number) =>
       request<Availability>(`/products/${id}/availability`),

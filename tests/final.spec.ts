@@ -25,6 +25,29 @@ test("one production server connects customer, warehouse and manager workflows",
   await expect(
     page.getByRole("heading", { name: "Arc Wireless Mouse", exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".product-photo img").first()).toBeVisible();
+  await page.getByLabel("Category", { exact: true }).selectOption("power");
+  await expect(page.locator(".product-card")).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { name: "Travel Charger", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Price range").selectOption("over100");
+  await expect(
+    page.getByRole("heading", { name: "No products match your search." }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Clear filters", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Arc Wireless Mouse", exact: true }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.screenshot({
     path: "artifacts/browser/01-store.png",
     fullPage: true,

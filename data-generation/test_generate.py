@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from datetime import datetime, timedelta
-from generate import create_spool, TABLE_COLUMNS
+from generate import create_spool, TABLE_COLUMNS, PRODUCT_CATEGORY_BY_TYPE, PRODUCT_CATEGORIES
 
 class HistoryTests(unittest.TestCase):
     def test_recent_orders_and_no_future_or_pre_receipt_fulfillment(self):
@@ -33,5 +33,10 @@ class HistoryTests(unittest.TestCase):
                 for row in rows(table):
                     self.assertLessEqual(datetime.fromisoformat(row[column]),at,(table,column,row[column]))
             self.assertEqual(len(rows('warehouses')),3)
+            catalog=rows('products')
+            self.assertEqual(set(p['category'] for p in catalog),set(PRODUCT_CATEGORIES))
+            for p in catalog:
+                family=p['name'].removeprefix('Synthetic ').rsplit(' ',1)[0]
+                self.assertEqual(p['category'],PRODUCT_CATEGORY_BY_TYPE[family])
 
 if __name__=='__main__': unittest.main()

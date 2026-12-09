@@ -64,8 +64,18 @@ export async function seedScenario(
   const product = async (sku: string, name: string) =>
     Number(
       await one(
-        "INSERT INTO products(sku,name,category,list_price) VALUES($1,$2,'accessories',20) RETURNING product_id",
-        [sku, name],
+        "INSERT INTO products(sku,name,category,list_price) VALUES($1,$2,$3,20) RETURNING product_id",
+        [
+          sku,
+          name,
+          name.includes("Mouse")
+            ? "input"
+            : name.includes("Charger")
+              ? "power"
+              : name.includes("Cable")
+                ? "connectivity"
+                : "workspace",
+        ],
       ),
     );
   const lot = async (

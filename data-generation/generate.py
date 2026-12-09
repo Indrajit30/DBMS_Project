@@ -58,6 +58,15 @@ PRODUCT_TYPES = (
     "Headphones", "Charging Dock", "USB-C Cable", "Portable SSD", "Monitor Light",
     "Bluetooth Speaker", "Travel Adapter", "Mouse Pad", "Phone Stand", "Power Bank",
 )
+PRODUCT_CATEGORY_BY_TYPE = {
+    "Wireless Mouse": "input", "Compact Keyboard": "input",
+    "USB-C Hub": "connectivity", "USB-C Cable": "connectivity",
+    "Laptop Stand": "workspace", "Webcam": "workspace", "Monitor Light": "workspace",
+    "Mouse Pad": "workspace", "Phone Stand": "workspace",
+    "Headphones": "audio", "Bluetooth Speaker": "audio",
+    "Charging Dock": "power", "Travel Adapter": "power", "Power Bank": "power",
+    "Portable SSD": "storage",
+}
 PRODUCT_CATEGORIES = ("input", "connectivity", "workspace", "audio", "power", "storage")
 
 TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -276,7 +285,7 @@ def create_spool(args: argparse.Namespace, root: Path) -> dict[str, int]:
     total_weighted_units = item_target * 1.55 * 1.38
     for product_id in range(1, product_count + 1):
         ptype = PRODUCT_TYPES[(product_id * 7 + args.seed) % len(PRODUCT_TYPES)]
-        category = PRODUCT_CATEGORIES[(product_id * 3) % len(PRODUCT_CATEGORIES)]
+        category = PRODUCT_CATEGORY_BY_TYPE[ptype]
         price = f"{round(7.99 + ((product_id * 137) % 29000) / 100, 2):.2f}"
         name = f"Synthetic {ptype} {product_id:04d}"
         spool.emit("products", (product_id, f"SYN-{product_id:06d}", name, category, price, True, created_at, created_at))

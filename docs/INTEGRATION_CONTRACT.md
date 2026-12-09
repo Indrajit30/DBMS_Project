@@ -64,6 +64,8 @@ All modules are mounted in `backend/src/app.ts` and share authentication and the
 
 The warehouse queue accepts optional positive-integer `order_id` on `/api/warehouse/:warehouseId/queue`. It filters order and shipment work while preserving warehouse-wide transfers, returns and history. Warehouse scope still applies before any queue read. This makes new orders discoverable alongside the million-row history without unbounded responses.
 
+The catalog exposes `GET /api/products/categories` with all active category counts. `GET /api/products` adds optional `in_stock=true|false`, `min_price`, and `max_price` filters and additive `page.total`; existing category/search/sort/cursor contracts remain compatible. Availability is indicative until the atomic order placement revalidates stock.
+
 ## Cross-module invariants
 
 - `backend/src/transfers/service.ts` exposes reservation/cancellation helpers that accept the caller's transaction client. Manager approval validates protection stock and reserves inventory in that same transaction; it does not call the HTTP server.

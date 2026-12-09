@@ -24,6 +24,8 @@ Four speaking parts, three minutes each, followed by three minutes of questions.
 
 ## 3:00–6:00 — Member 2: customer order and split fulfillment
 
+**Live-data preparation note:** December 8 seeded presentation orders 400504–400506 are already reserved. Use order 400505 for the five-mouse split demonstration (3 from A, 2 from B). Its five Arc Mouse units are committed, so use another in-stock product if demonstrating a fresh checkout. The scripted five-unit purchase below remains valid in the disposable demo, which resets its sample stock. See DECEMBER_10_DEMO.md for live instructions.
+
 **3:00–3:40, slide 6: discover.** Open `/shop/`, search Arc Wireless Mouse, open details, and point to availability.
 
 “Search and filters use the shared catalog. These are fictional products and indicative availability. Stock is guaranteed only when the server commits the order. We prefer one eligible warehouse that can supply every line. Where that is impossible, allocations retain warehouse and lot identity.”

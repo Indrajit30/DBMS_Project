@@ -530,6 +530,57 @@ test(
       },
     );
     await t.test(
+      "catalog categories cover all active products and price/stock filters compose",
+      async () => {
+        const cheap = await product([2, 0, 0], "12.00");
+        const costly = await product([3, 0, 0], "120.00");
+        const held = await product([4, 0, 0], "20.00");
+        const group = `filter-${run}`;
+        await pool.query(
+          "UPDATE products SET category=$1 WHERE product_id=ANY($2::bigint[])",
+          [group, [cheap.id, costly.id, held.id]],
+        );
+        await pool.query(
+          "UPDATE lots SET status='quarantined' WHERE product_id=$1",
+          [held.id],
+        );
+        const categories = await request("/api/products/categories", null);
+        assert.equal(categories.status, 200);
+        assert.equal(
+          categories.data.data.find((c: any) => c.category === group)
+            .product_count,
+          3,
+        );
+        const result = await request(
+          `/api/products?category=${group}&max_price=50&in_stock=true`,
+          null,
+        );
+        assert.equal(result.status, 200);
+        assert.equal(result.data.page.total, 1);
+        assert.deepEqual(
+          result.data.data.map((p: any) => p.product_id),
+          [cheap.id],
+        );
+        const high = await request(
+          `/api/products?category=${group}&min_price=100`,
+          null,
+        );
+        assert.deepEqual(
+          high.data.data.map((p: any) => p.product_id),
+          [costly.id],
+        );
+        assert.equal(
+          (await request("/api/products?min_price=100&max_price=10", null))
+            .status,
+          400,
+        );
+        assert.equal(
+          (await request("/api/products?in_stock=maybe", null)).status,
+          400,
+        );
+      },
+    );
+    await t.test(
       "catalog excludes unavailable/quarantined units and uses bounded cursors",
       async () => {
         const p = await product([6, 0, 0]);

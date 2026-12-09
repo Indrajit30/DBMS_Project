@@ -1,6 +1,7 @@
 import { RETURN_REASON_CODES } from "../../../../../backend/src/shared/contracts";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import ProductArt from "./components/ProductArt";
+import ProductPhoto from "./components/ProductPhoto";
+import { categoryLabels, displayProductName } from "./product-media";
 import { money, type Product } from "./fixtures/catalog";
 import {
   createCustomerApi,
@@ -69,8 +70,30 @@ export default function LiveCustomerApp() {
     [historyCursor, setHistoryCursor] = useState<string | null>(null);
   const [q, setQ] = useState(""),
     [category, setCategory] = useState(""),
-    [sort, setSort] = useState("featured");
-  const [categories, setCategories] = useState<string[]>([]);
+    [sort, setSort] = useState("featured"),
+    [priceRange, setPriceRange] = useState("all"),
+    [inStock, setInStock] = useState(false);
+  const [categories, setCategories] = useState<
+    { category: string; product_count: number }[]
+  >([]);
+  const [resultTotal, setResultTotal] = useState(0),
+    [catalogSize, setCatalogSize] = useState(0);
+  const params = new URLSearchParams({
+    q,
+    category,
+    sort,
+    limit: "24",
+    in_stock: String(inStock),
+  });
+  if (priceRange === "under50") params.set("max_price", "50");
+  if (priceRange === "50to100") {
+    params.set("min_price", "50");
+    params.set("max_price", "100");
+  }
+  if (priceRange === "over100") params.set("min_price", "100");
+  const catalogQuery = params.toString();
+  const filterRef = useRef(catalogQuery);
+  filterRef.current = catalogQuery;
   const [selected, setSelected] = useState<ProductSummary | null>(null),
     [availability, setAvailability] = useState<Availability | null>(null),
     [quantity, setQuantity] = useState(1);
@@ -78,14 +101,14 @@ export default function LiveCustomerApp() {
     [orders, setOrders] = useState<OrderSummary[]>([]),
     [order, setOrder] = useState<OrderDetail | null>(null);
   const [token, setToken] = useState<string | null>(null),
-    [email, setEmail] = useState("customer@local.test"),
+    [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [register, setRegister] = useState(false);
   const [firstName, setFirstName] = useState(""),
     [lastName, setLastName] = useState("");
   const [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
-    [loading, setLoading] = useState(false),
+    [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false);
   const [destination, setDestination] = useState<
     CreateOrderRequest["destination"]
@@ -132,21 +155,35 @@ export default function LiveCustomerApp() {
     window.scrollTo({ top: 0 });
   }, [page]);
   useEffect(() => {
+    let active = true;
+    api
+      .categories()
+      .then((result) => {
+        if (active) {
+          setCategories(result.data);
+          setCatalogSize(result.total);
+        }
+      })
+      .catch(() => {
+        /* Product search remains usable if category metadata is temporarily unavailable. */
+      });
+    return () => {
+      active = false;
+    };
+  }, [api]);
+  useEffect(() => {
     const controller = new AbortController();
+    setLoading(true);
+    setCursor(null);
     const timer = setTimeout(() => {
-      setLoading(true);
       setError("");
       api
-        .products(
-          new URLSearchParams({ q, category, sort, limit: "24" }).toString(),
-          controller.signal,
-        )
+        .products(catalogQuery, controller.signal)
         .then((r) => {
+          if (controller.signal.aborted) return;
           setCatalog(r.data);
+          setResultTotal(r.page.total ?? r.data.length);
           setCursor(r.page.next_cursor);
-          setCategories((c) =>
-            [...new Set([...c, ...r.data.map((p) => p.category)])].sort(),
-          );
         })
         .catch((e) => {
           if (e.name !== "AbortError") setError(e.message);
@@ -159,7 +196,7 @@ export default function LiveCustomerApp() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [api, q, category, sort]);
+  }, [api, catalogQuery]);
   async function action(work: () => Promise<void>) {
     if (actionLock.current) return;
     actionLock.current = true;
@@ -374,17 +411,74 @@ export default function LiveCustomerApp() {
         )}
         {page === "catalog" && (
           <section className="collection">
-            <div className="eyebrow">
-              EVERYDAY ESSENTIALS / THREE WAREHOUSES
+            <div className="store-hero">
+              <div className="store-hero-copy">
+                <div className="eyebrow">
+                  THOUGHTFUL TOOLS. EVERYDAY POSSIBILITIES.
+                </div>
+                <h1>
+                  A little better,
+                  <br />
+                  <em>every day.</em>
+                </h1>
+                <p>
+                  Find your focus. Clear your desk. Discover the small
+                  essentials that make your everyday work.
+                </p>
+                <button
+                  className="primary"
+                  onClick={() =>
+                    document
+                      .getElementById("store-results")
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
+                >
+                  Explore the collection <span aria-hidden="true">↗</span>
+                </button>
+                <div className="store-promise">
+                  <span>Three warehouses</span>
+                  <span>Stock checked at checkout</span>
+                </div>
+              </div>
+              <div className="store-hero-image">
+                <img
+                  src="/images/store-hero.webp"
+                  alt="A thoughtfully arranged desk with a keyboard, mouse, headphones and connectivity essentials"
+                  fetchPriority="high"
+                />
+                <span>EVERYDAY, CONSIDERED.</span>
+              </div>
             </div>
-            <h1>
-              Good tools.
-              <br />A clear way home.
-            </h1>
-            <p>
-              Browse the team catalog. Every order is reserved together, with
-              each shipment in view.
-            </p>
+            <div className="store-section-heading" id="store-results">
+              <div>
+                <div className="eyebrow">THE COLLECTION</div>
+                <h2>Find your everyday essential.</h2>
+              </div>
+              <p>
+                {catalogSize
+                  ? `${catalogSize} fictional products`
+                  : "A fictional sample collection"}{" "}
+                · {categories.length || ""} collections
+              </p>
+            </div>
+            <div className="category-pills" aria-label="Shop by category">
+              <button
+                aria-pressed={category === ""}
+                onClick={() => setCategory("")}
+              >
+                Everything <small>{catalogSize || ""}</small>
+              </button>
+              {categories.map((c) => (
+                <button
+                  key={c.category}
+                  aria-pressed={category === c.category}
+                  onClick={() => setCategory(c.category)}
+                >
+                  {categoryLabels[c.category] || c.category}
+                  <small>{c.product_count}</small>
+                </button>
+              ))}
+            </div>
             <div className="catalog-controls">
               <label className="search">
                 Search
@@ -398,23 +492,74 @@ export default function LiveCustomerApp() {
               <label>
                 Category{" "}
                 <select
+                  aria-label="Category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                 >
                   <option value="">All categories</option>
                   {categories.map((c) => (
-                    <option key={c}>{c}</option>
+                    <option key={c.category} value={c.category}>
+                      {categoryLabels[c.category] || c.category}
+                    </option>
                   ))}
                 </select>
               </label>
               <label>
+                Price{" "}
+                <select
+                  aria-label="Price range"
+                  value={priceRange}
+                  onChange={(e) => setPriceRange(e.target.value)}
+                >
+                  <option value="all">Any price</option>
+                  <option value="under50">Up to $50</option>
+                  <option value="50to100">$50–$100</option>
+                  <option value="over100">$100 and up</option>
+                </select>
+              </label>
+              <label className="stock-toggle">
+                <input
+                  type="checkbox"
+                  checked={inStock}
+                  onChange={(e) => setInStock(e.target.checked)}
+                />{" "}
+                In stock only
+              </label>
+              <label>
                 Sort{" "}
-                <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                <select
+                  aria-label="Sort products"
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value)}
+                >
                   <option value="featured">Featured</option>
                   <option value="price_asc">Price: low to high</option>
                   <option value="price_desc">Price: high to low</option>
                 </select>
               </label>
+            </div>
+            <div className="catalog-summary" aria-live="polite">
+              <span>
+                {loading
+                  ? "Finding your essentials…"
+                  : `${resultTotal} products${category ? ` in ${categoryLabels[category] || category}` : ""}`}
+              </span>
+              {(q || category || inStock || priceRange !== "all") && (
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    setQ("");
+                    setCategory("");
+                    setPriceRange("all");
+                    setInStock(false);
+                  }}
+                >
+                  Clear filters
+                </button>
+              )}
+              <small>
+                Images illustrate product families; sample variants may differ.
+              </small>
             </div>
             {loading ? (
               <div className="empty" role="status">
@@ -438,6 +583,8 @@ export default function LiveCustomerApp() {
                     setQ("");
                     setCategory("");
                     setSort("featured");
+                    setPriceRange("all");
+                    setInStock(false);
                     action(async () => {
                       const r = await api.products("limit=24");
                       setCatalog(r.data);
@@ -458,10 +605,15 @@ export default function LiveCustomerApp() {
                     disabled={busy}
                     onClick={() => openProduct(p)}
                   >
-                    <ProductArt product={illustration(p)} />
-                    <div className="product-category">{p.category}</div>
+                    <ProductPhoto
+                      key={p.product_id}
+                      product={illustration(p)}
+                    />
+                    <div className="product-category">
+                      {categoryLabels[p.category] || p.category}
+                    </div>
                     <div className="product-title">
-                      <h3>{p.name}</h3>
+                      <h3>{displayProductName(p.name)}</h3>
                       <span>{money(cents(p.list_price))}</span>
                     </div>
                     <p>{p.sku}</p>
@@ -484,16 +636,13 @@ export default function LiveCustomerApp() {
                 disabled={busy}
                 onClick={() =>
                   action(async () => {
-                    const r = await api.products(
-                      new URLSearchParams({
-                        q,
-                        category,
-                        sort,
-                        limit: "24",
-                        cursor,
-                      }).toString(),
-                    );
+                    const filter = catalogQuery;
+                    const query = new URLSearchParams(filter);
+                    query.set("cursor", cursor);
+                    const r = await api.products(query.toString());
+                    if (filterRef.current !== filter) return;
                     setCatalog((c) => [...c, ...r.data]);
+                    setResultTotal(r.page.total ?? r.data.length);
                     setCursor(r.page.next_cursor);
                   })
                 }
@@ -509,7 +658,11 @@ export default function LiveCustomerApp() {
               Shop / {selected.category}
             </button>
             <div className="detail-grid">
-              <ProductArt product={illustration(selected)} large />
+              <ProductPhoto
+                key={selected.product_id}
+                product={illustration(selected)}
+                large
+              />
               <div className="detail-copy">
                 <div className="eyebrow">{selected.sku}</div>
                 <h1>{selected.name}</h1>
@@ -565,8 +718,9 @@ export default function LiveCustomerApp() {
                   </button>
                 )}
                 <p className="small more">
-                  Product illustration is indicative. No manufacturer image or
-                  specifications have been supplied.
+                  AI-generated imagery illustrates this fictional product
+                  family. Sample variants may differ; no manufacturer
+                  specifications are claimed.
                 </p>
               </div>
             </div>
@@ -593,7 +747,10 @@ export default function LiveCustomerApp() {
                   {page === "cart" ? (
                     cart.map((l) => (
                       <div className="cart-line" key={l.product.product_id}>
-                        <ProductArt product={illustration(l.product)} />
+                        <ProductPhoto
+                          key={l.product.product_id}
+                          product={illustration(l.product)}
+                        />
                         <div>
                           <h3>{l.product.name}</h3>
                           <p>
@@ -723,10 +880,7 @@ export default function LiveCustomerApp() {
                           United States delivery · Simulated payment
                         </strong>
                         <p>
-                          No payment is collected. This baseline has no tax or
-                          shipping charge calculation, service-level surcharge
-                          or carrier ETA. Active warehouses serve all three
-                          regions until the team defines service eligibility.
+                          This is a demo checkout. No real payment, tax or shipping charge is collected. Shipment updates are simulated.
                         </p>
                       </div>
                     </form>
@@ -787,8 +941,7 @@ export default function LiveCustomerApp() {
             <div className="eyebrow">YOUR ORDERS, YOUR ACCOUNT</div>
             <h1>{register ? "Make yourself at home." : "Welcome back."}</h1>
             <p>
-              Sign in through the team authentication service. Your token stays
-              in memory and expires after 15 minutes.
+              Sign in to view your orders, track deliveries and request returns.
             </p>
             <form className="form-panel" onSubmit={login}>
               {register && (
@@ -849,8 +1002,7 @@ export default function LiveCustomerApp() {
               </button>
             </form>
             <p className="small more">
-              Use purpose-created demo credentials from the team setup. Do not
-              enter personal credentials into an untrusted deployment.
+              Use the supplied demo account or register with fictional details.
             </p>
           </section>
         )}
@@ -1201,7 +1353,7 @@ export default function LiveCustomerApp() {
           <p>One order. Every quantity accounted for.</p>
         </div>
         <p>
-          Team database mode · Shared authentication
+          Fictional products · Original illustrative imagery
           <br />
           Payments and carrier events are simulated.
         </p>
