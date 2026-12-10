@@ -28,6 +28,9 @@ const cursorSchema = z.object({
   price: z.string().regex(/^\d{1,10}\.\d{2}$/),
   sort: z.enum(["featured", "price_asc", "price_desc"]),
 });
+// Keep the presentation basket easy to find in Featured, including across pages.
+const featuredRankSql = (alias: string) =>
+  `CASE ${alias}.sku WHEN 'DEMO-MOUSE' THEN 0 WHEN 'DEMO-CABLE' THEN 1 ELSE 2 END`;
 export const availabilitySql = `COALESCE((SELECT sum(b.available)::integer FROM inventory_balances b JOIN lots l ON l.lot_id=b.lot_id JOIN warehouses w ON w.warehouse_id=b.warehouse_id WHERE l.product_id=p.product_id AND l.status='active' AND (l.expires_on IS NULL OR l.expires_on>=CURRENT_DATE) AND w.is_active),0)`;
 catalogRouter.get("/categories", async (_request, response, next) => {
   try {
@@ -81,8 +84,8 @@ catalogRouter.get("/", async (request, response, next) => {
     const result = await pool.query(
       `SELECT p.product_id::float8 AS product_id,p.sku,p.name,p.category,p.list_price::text,${availabilitySql} AS available_quantity
       FROM products p WHERE ${filters}
-      AND ($3::bigint IS NULL OR ${price ? `(p.list_price,p.product_id) ${comparison} ($4::numeric,$3::bigint)` : `(p.product_id>$3::bigint AND $4::numeric>=0)`})
-      ORDER BY ${price ? `p.list_price ${direction},` : ""}p.product_id ${direction} LIMIT $5`,
+      AND ($3::bigint IS NULL OR ${price ? `(p.list_price,p.product_id) ${comparison} ($4::numeric,$3::bigint)` : `((${featuredRankSql("p")},p.product_id) > (COALESCE((SELECT ${featuredRankSql("anchor")} FROM products anchor WHERE anchor.product_id=$3::bigint),2),$3::bigint) AND $4::numeric>=0)`})
+      ORDER BY ${price ? `p.list_price ${direction},` : `${featuredRankSql("p")},`}p.product_id ${direction} LIMIT $5`,
       parameters,
     );
     const counted = await pool.query(

@@ -61,6 +61,44 @@ test(
       );
       return { status: response.status, body: (await response.json()) as any };
     }
+    await t.test(
+      "featured basket leads the catalog without breaking pagination or filters",
+      async () => {
+        const skus: string[] = [];
+        let cursor: string | null = null;
+        do {
+          const result = await api(
+            `products?limit=1${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+          );
+          assert.equal(result.status, 200);
+          assert.equal(result.body.data.length, 1);
+          skus.push(result.body.data[0].sku);
+          cursor = result.body.page.next_cursor;
+          assert(
+            skus.length <= result.body.page.total,
+            "pagination must terminate without repeats",
+          );
+        } while (cursor);
+        assert.deepEqual(skus.slice(0, 2), ["DEMO-MOUSE", "DEMO-CABLE"]);
+        assert.equal(new Set(skus).size, skus.length);
+        assert.equal(skus.length, (await api("products")).body.page.total);
+        const priceSorted = await api("products?sort=price_asc");
+        assert.deepEqual(
+          priceSorted.body.data.slice(0, 3).map((p: any) => p.sku),
+          ["DEMO-MOUSE", "DEMO-CHARGER", "DEMO-CABLE"],
+        );
+        const filtered = await api("products?category=power&in_stock=true");
+        assert.deepEqual(
+          filtered.body.data.map((p: any) => p.sku),
+          ["DEMO-CHARGER"],
+        );
+        const searched = await api("products?q=DEMO-CABLE");
+        assert.deepEqual(
+          searched.body.data.map((p: any) => p.sku),
+          ["DEMO-CABLE"],
+        );
+      },
+    );
     const input = {
       warehouse_id: s.A,
       supplier_name: "Fictional Supply Co",

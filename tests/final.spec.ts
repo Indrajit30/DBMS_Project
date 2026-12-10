@@ -26,6 +26,12 @@ test("one production server connects customer, warehouse and manager workflows",
     page.getByRole("heading", { name: "Arc Wireless Mouse", exact: true }),
   ).toBeVisible();
   await expect(page.locator(".product-photo img").first()).toBeVisible();
+  await expect(page.locator(".product-card h3").nth(0)).toHaveText(
+    "Wireless Mouse",
+  );
+  await expect(page.locator(".product-card h3").nth(1)).toHaveText(
+    "USB-C Cable",
+  );
   await page.getByLabel("Category", { exact: true }).selectOption("power");
   await expect(page.locator(".product-card")).toHaveCount(1);
   await expect(
