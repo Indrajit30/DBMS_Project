@@ -69,7 +69,7 @@ The feature is complete without an API key. To enable the optional provider, ope
 - GEMINI_API_KEY: paste the private Gemini API key into Render's value field.
 - GEMINI_MODEL: optional; defaults to gemini-2.5-flash. Select a model actually available to the account if that default is unavailable.
 
-Save and deploy, then Manager → Overview → Generate briefing. Do not put the key in chat, frontend code, a VITE_ variable, a screenshot, or GitHub. Local development can set backend/.env; Docker Compose accepts the root .env variables. All real provider testing requires the user's key and has not been performed yet.
+Save and deploy, then Manager → Overview → Generate briefing. Do not put the key in chat, frontend code, a VITE_ variable, a screenshot, or GitHub. Local development can set backend/.env; Docker Compose accepts the root .env variables. Real provider verification passed on December 10 after the user configured the key in Render: HTTP 200 with source=gemini, followed by confirmation of the AI-generated interpretation label in the live manager UI. The key was not read or saved in the repository.
 
 The implementation follows Google's [generateContent API](https://aistudio.google.com/api-reference/generate-content). It sends only the aggregate window and four workload counts. It does not send customer names, addresses, emails, order IDs, raw database records, or arbitrary user prompts. It never runs SQL, adjusts stock, approves transfers or communicates externally. The UI presents generated text as an interpretation that must be checked against the live metrics.
 
@@ -80,7 +80,7 @@ Provider calls are explicitly requested by a manager, share an in-flight request
 - Typecheck and production build passed.
 - 72 isolated PostgreSQL/unit checks passed, zero failures/skips; existing standalone warehouse runner passed.
 - Both production-browser journeys passed: existing customer/warehouse/manager workflow plus purchasing/partial receipt, comparison, factual briefing, inbox and mobile overflow checks.
-- AI tests use mocked provider replies: no-key behavior, aggregate-only payload, concurrent request sharing/cache, quota fallback and incomplete-response fallback. No real Gemini key was available.
+- AI tests use mocked provider replies: no-key behavior, aggregate-only payload, concurrent request sharing/cache, quota fallback and incomplete-response fallback. The isolated tests continue to use mocked replies; a separate real Gemini API/UI check passed on December 10.
 - Read-only Azure operations query passed on the complete dataset in about 2.5 seconds, including connection setup: three waiting presentation orders, zero current delay signals, zero pending returns and zero transfers in transit at verification. This is one observed run, not a latency guarantee.
 - Supplier concurrency checks cover same-key duplication, changed-payload conflict, independent competing over-receipts, inactive/scope checks, one-batch constraints, expiry holds, quarantine receipt/release and ledger reconciliation.
 
@@ -91,3 +91,7 @@ Screenshots are in docs/final/screenshots; all browser mutations used a disposab
 The first live smoke check passed once the timeout allowed the full dataset to load. Query-plan inspection then identified a full ledger scan and an order lookup using a non-leading index column. The queue now uses the existing order-item indexes for an order lookup and the existing per-balance ledger index to merge the newest 50 events. The stock-movement foreign key guarantees every event has a balance, so taking the newest 50 per balance preserves the global newest 50, including ties resolved by movement ID. A regression inserts interleaved, balanced ledger activity across lots and verifies the API against the complete ordered result.
 
 Observed read-only Azure measurements: the original history query took 8,780.8 ms, followed by an indexed query at 240.8 ms with warmed pages. An earlier first indexed read took 5,351.9 ms; cache state matters, so these are examples rather than a speed or latency guarantee. The indexed single-order lookup executed in 1.2 ms, excluding network/connection setup. No index or schema migration was added. `/api/health` now includes Render's deployed Git revision (or null outside Render) to make release verification explicit.
+
+## Live Gemini verification — December 10
+
+The live Manager → Overview → Generate briefing request returned HTTP 200 with `source: gemini`. Its generated response described 11 waiting orders, zero delayed orders, three open returns and one transfer in transit at that snapshot. The first measured request took about 6.7 seconds including the database snapshot and provider call. The manager dashboard displayed “AI-generated interpretation”; this was not the factual fallback. Repeated identical metrics can reuse the five-minute cache. [Provider/UI evidence](evidence/gemini-live-2026-12-10.json) and [presentation screenshot](screenshots/gemini-briefing-2026-12-10.png) contain no API key.
