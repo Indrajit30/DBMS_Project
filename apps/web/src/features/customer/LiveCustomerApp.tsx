@@ -1232,6 +1232,22 @@ export default function LiveCustomerApp() {
           <section className="page-shell">
             <div className="eyebrow">YOUR FIELDWORK</div>
             <h1>Your orders, in view.</h1>
+            {token && email.trim().toLowerCase() === "customer@demo.test" && (
+              <div className="notice">
+                <strong>Presentation example · Split fulfillment</strong>
+                <p>
+                  Open the prepared example to see one order allocated across
+                  Local East and Local Central.
+                </p>
+                <button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => openOrder(400508)}
+                >
+                  View order #400508
+                </button>
+              </div>
+            )}
             <div className="notice">
               <strong>Your order updates</strong>
               <p>
