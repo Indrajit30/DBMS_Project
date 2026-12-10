@@ -1,5 +1,21 @@
 # December 10 presentation: recent orders and storefront
 
+## Active workload refreshed on December 10
+
+The warehouse cards show outstanding work, not total historical orders. A read-only audit on December 10 found 400,507 orders, with the latest placed on December 9 in New York time; 380,970 were delivered, 19,489 partially cancelled and 46 cancelled, leaving only two allocated orders. The low task counts were principally a workflow-state issue rather than an old-dataset issue.
+
+`scripts/prepare-active-demo.mjs --apply` appends a clearly labeled workload through the real application services and role-protected routes. It preserves the five-year history and creates no backdated or future events. It adds 15 customer orders across picking, packing, transit, delivered/return and partial-cancellation scenarios, two warehouse transfers, and five supplier POs (two fully received to replenish split-order stock; three pending/partially received).
+
+The script uses deterministic per-day operation keys, refuses an unexpected production target, and does not reset inventory. All stock enters through normal supplier receipt and every order reservation, dispatch, return receipt and transfer writes the existing ledger. A local isolated trial ran twice with identical order/shipment/return/transfer/PO/movement counts and zero invalid balances, ledger mismatches or future orders. The application remains available during the append. A partial interruption can be resumed with the same command on the same day. Do not rerun the million-row generator on Azure.
+
+After the refresh, open Warehouse, leave Order ID blank, select Local East or Local Central and click **Load queue**. Use the task tabs to pick/pack, dispatch, inspect returns, receive transfers and receive supplier stock. Open Customer → My orders and Order updates for the corresponding fresh customer-side states. Managers can see all three warehouses; the employee's original East/Central assignments stay intact.
+
+Prepared Local East queue: **8 unshipped orders, 3 active shipments, 2 return items, 2 transfer lines and 2 supplier orders**. Local Central: **4, 2, 1, 2 and 1** respectively. Counts change naturally as the team completes tasks.
+
+Useful customer orders: **400508** shows split fulfillment; **400513–400515** are packed; **400516–400517** are in transit; **400519–400521** demonstrate returns; **400522** shows partial cancellation. All belong to customer@demo.test. The employee can act on East/Central tasks; use the manager role to inspect West order **400512**.
+
+Exact prepared IDs, actual creation times, queue counts and stock/date verification are recorded in [the December 10 active-workload manifest](evidence/active-demo-2026-12-10.json). These are fictional presentation transactions, not evidence of real commercial activity. Preparing this data requires no frontend deployment.
+
 ## Actual date audit
 
 Before the December 8 refresh, Azure contained 400,503 orders dated from December 6, 2021 through December 5, 2026. No orders were in the future. The five-year generated history is intentional and supports demand/quality evidence; it is not a date bug.
