@@ -1,3 +1,4 @@
+import type { WarehouseLocationsResponse } from "../shared/operations.js";
 import { RECENT_WAREHOUSE_HISTORY, warehouseOrdersSql } from "./queries.js";
 import { listPurchases } from "../modules/replenishment/service.js";
 import { warehousePurchases } from "../modules/replenishment/routes.js";
@@ -21,11 +22,19 @@ warehouseRouter.get(
   requireAuth,
   requireRoles("warehouse_employee", "manager"),
   async (req, res) => {
-    const result = await pool.query(
-      "SELECT warehouse_id::float8 AS warehouse_id,name,region,code FROM warehouses WHERE is_active AND ($1::boolean OR warehouse_id=ANY($2::bigint[])) ORDER BY warehouse_id",
+    const result = await pool.query<
+      Omit<WarehouseLocationsResponse, "access_scope">
+    >(
+      `SELECT count(*)::int AS network_warehouse_count,
+        COALESCE(jsonb_agg(jsonb_build_object('warehouse_id',warehouse_id::float8,'name',name,'region',region,'code',code) ORDER BY warehouse_id)
+          FILTER (WHERE $1::boolean OR warehouse_id=ANY($2::bigint[])), '[]'::jsonb) AS data
+        FROM warehouses WHERE is_active`,
       [req.auth!.role === "manager", req.auth!.warehouseIds],
     );
-    res.json({ data: result.rows });
+    res.json({
+      ...result.rows[0]!,
+      access_scope: req.auth!.role === "manager" ? "network" : "assigned",
+    } satisfies WarehouseLocationsResponse);
   },
 );
 warehouseRouter.use(

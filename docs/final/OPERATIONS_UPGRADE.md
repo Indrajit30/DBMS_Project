@@ -99,3 +99,7 @@ The live Manager → Overview → Generate briefing request returned HTTP 200 wi
 ## Warehouse loading polish — December 10
 
 Initial queue loads, manual refreshes and the refresh following an action show a named loading panel with a spinner, animated metric/task placeholders and clear waiting text. Pending data is not displayed as zero and the initial empty-state prompt is hidden while fetching. The Load queue button shows its loading state; existing controls remain protected against overlapping actions. Animation respects reduced-motion preferences. Desktop/mobile previews, switching warehouse, failed-request recovery and both existing production browser journeys passed. See [desktop](screenshots/warehouse-loading-desktop.png) and [mobile](screenshots/warehouse-loading-mobile.png) previews.
+
+## Warehouse network versus assigned access — December 10
+
+The locations response adds a shared `WarehouseLocationsResponse` contract: `data` remains the role-scoped list, while `network_warehouse_count` reports the active network total and `access_scope` distinguishes manager network access from employee assignments. One aggregate query keeps those values in a consistent database snapshot. Authorized staff can see the overall count, but receive no additional location records or operational permissions. Customer access remains denied. The warehouse page explains the three-location network versus the employee's two assignments; managers see all three. Integration and browser checks cover these distinctions.

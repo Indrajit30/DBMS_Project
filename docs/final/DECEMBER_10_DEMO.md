@@ -1,5 +1,11 @@
 # December 10 presentation: recent orders and storefront
 
+## Explain three warehouses versus two employee assignments
+
+The application has **three active warehouses: Local East, Local Central and Local West**. Start the demo in Manager → Overview to show all three network cards. Then sign into Warehouse as staff@demo.test: the employee is assigned only to East and Central. The staff page explicitly displays the network total, its two assigned locations and a selector labeled “Your assigned warehouses.” Manager access in Warehouse lists all three. These counts come from PostgreSQL, not hardcoded presentation text.
+
+Suggested explanation: “Our retailer operates three warehouses. This employee is assigned to East and Central, so their workspace only exposes those two. Managers can oversee the entire network.” The hidden West option is a permissions boundary; the underlying third warehouse and its inventory remain present. Neither this clarification nor the demo refresh grants staff access to West.
+
 ## Active workload refreshed on December 10
 
 The warehouse cards show outstanding work, not total historical orders. A read-only audit on December 10 found 400,507 orders, with the latest placed on December 9 in New York time; 380,970 were delivered, 19,489 partially cancelled and 46 cancelled, leaving only two allocated orders. The low task counts were principally a workflow-state issue rather than an old-dataset issue.

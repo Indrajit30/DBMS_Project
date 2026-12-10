@@ -22,3 +22,9 @@ export interface OperationsBriefing {
   text: string;
   note: string;
 }
+
+export interface WarehouseLocationsResponse {
+  data: { warehouse_id: number; name: string; region: string; code: string }[];
+  network_warehouse_count: number;
+  access_scope: "assigned" | "network";
+}

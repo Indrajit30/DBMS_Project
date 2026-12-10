@@ -378,3 +378,37 @@
     animation: none;
   }
 }
+
+.workspace-scope {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  margin: 0 0 20px;
+  border: 1px solid #cbd7ca;
+  border-left: 4px solid #537947;
+  border-radius: 12px;
+  background: #eef3e7;
+}
+.workspace-scope h2 {
+  font-size: 1.2rem;
+  margin: 7px 0;
+}
+.workspace-scope p {
+  color: #415c50;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0;
+}
+.workspace-scope > span,
+.workspace-scope > a {
+  color: #415c50;
+  font-size: 0.85rem;
+}
+@media (max-width: 650px) {
+  .workspace-scope {
+    padding: 18px;
+  }
+}

@@ -79,6 +79,13 @@ test(
         );
         const locations = await api("warehouse/locations", undefined, "staff");
         assert.equal(locations.status, 200);
+        assert.equal(locations.body.network_warehouse_count, 3);
+        assert.equal(locations.body.access_scope, "assigned");
+        assert.equal(locations.body.data.length, 2);
+        const network = await api("warehouse/locations", undefined, "manager");
+        assert.equal(network.body.network_warehouse_count, 3);
+        assert.equal(network.body.access_scope, "network");
+        assert.equal(network.body.data.length, 3);
         assert(!locations.body.data.some((w: any) => w.warehouse_id === s.C));
         assert.equal(
           (await api(`warehouse/${s.C}/purchases`, undefined, "staff")).status,

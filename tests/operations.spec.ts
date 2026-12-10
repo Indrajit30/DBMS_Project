@@ -77,6 +77,12 @@ test("guided purchasing, partial receiving, comparison and manager briefing", as
     await expect(
       staff.getByLabel("Warehouse", { exact: true }).locator("option"),
     ).toHaveCount(2);
+    await expect(
+      staff.getByRole("complementary", { name: "Warehouse access" }),
+    ).toContainText("3 warehouses in the network");
+    await expect(
+      staff.getByRole("complementary", { name: "Warehouse access" }),
+    ).toContainText("You are assigned to 2 warehouses");
     await staff.getByRole("button", { name: "Purchases", exact: true }).click();
     const row = staff.locator("article").filter({
       has: staff.getByRole("heading", {

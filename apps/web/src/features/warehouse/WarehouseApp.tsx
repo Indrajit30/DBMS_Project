@@ -1,3 +1,4 @@
+import type { WarehouseLocationsResponse } from "../../../../../backend/src/shared/operations";
 // Existing staff workflow, shared by the standalone preview and unified app.
 import React, { useState } from "react";
 import "./warehouse-workspace.css";
@@ -6,6 +7,7 @@ export function WarehouseApp() {
   const [locations, setLocations] = useState<
     { warehouse_id: number; name: string; region: string }[]
   >([]);
+  const [access, setAccess] = useState<WarehouseLocationsResponse | null>(null);
   const [tab, setTab] = useState("all"),
     [search, setSearch] = useState("");
   const [success, setSuccess] = useState("");
@@ -125,14 +127,14 @@ export function WarehouseApp() {
                 throw Error(
                   "Use a warehouse employee or manager account for this workspace.",
                 );
-              const available = (
-                await request(
-                  "warehouse/locations",
-                  undefined,
-                  undefined,
-                  result.access_token,
-                )
-              ).data;
+              const assignment: WarehouseLocationsResponse = await request(
+                "warehouse/locations",
+                undefined,
+                undefined,
+                result.access_token,
+              );
+              const available = assignment.data;
+              setAccess(assignment);
               setLocations(available);
               const desired = new URLSearchParams(location.search).get(
                 "warehouse",
@@ -166,11 +168,34 @@ export function WarehouseApp() {
         </form>
       ) : (
         <fieldset disabled={busy}>
+          <aside className="workspace-scope" aria-label="Warehouse access">
+            <div>
+              <div className="workspace-kicker">WAREHOUSE NETWORK</div>
+              <h2>
+                {access?.network_warehouse_count !== undefined
+                  ? `${access.network_warehouse_count} warehouses in the network`
+                  : "Warehouse access"}
+              </h2>
+              <p id="warehouse-scope-detail">
+                {access?.access_scope === "network"
+                  ? `Manager access · You can view all ${locations.length} warehouses.`
+                  : `Employee access · You are assigned to ${locations.length} warehouses. Your selector lists only those locations.`}
+              </p>
+            </div>
+            {access?.access_scope === "network" ? (
+              <a href="/manager/">Open network overview →</a>
+            ) : (
+              <span>Managers can view the full network.</span>
+            )}
+          </aside>
           <div className="workspace-controls">
             <label>
-              Warehouse
+              {access?.access_scope === "network"
+                ? "Network warehouses"
+                : "Your assigned warehouses"}
               <select
                 aria-label="Warehouse"
+                aria-describedby="warehouse-scope-detail"
                 value={wh}
                 onChange={(e) => {
                   warehouse(e.target.value);
