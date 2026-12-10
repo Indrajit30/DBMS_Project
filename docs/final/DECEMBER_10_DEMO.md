@@ -2,7 +2,7 @@
 
 ## Current Shop and Warehouse presentation
 
-Indrajit presents both Shop and Warehouse, then hands off to the manager presenter. Use the [complete speaking/click guide](guides/SHOP_WAREHOUSE_DEMO_SCRIPT.md), [printable full script](guides/SHOP_WAREHOUSE_DEMO_SCRIPT.pdf), and [one-page cue card](guides/SHOP_WAREHOUSE_CUE_CARD.pdf). The guide includes the single-window sign-ins, verified current IDs, exception rules, fallback examples and questions to prepare for.
+The full team has **15 minutes maximum**: PPT 3, Indrajit Shop/Warehouse 7, Manager 4, contingency 1. Use the [final timed team run sheet](guides/TEAM_15_MINUTE_DEMO.md), [printable timed script](guides/TEAM_15_MINUTE_DEMO.pdf), and updated [one-page cue card](guides/SHOP_WAREHOUSE_CUE_CARD.pdf). The [longer reference guide](guides/SHOP_WAREHOUSE_DEMO_SCRIPT.md) is for rehearsal and questions, not a 12–15-minute slot for Indrajit alone.
 
 ## Explain three warehouses versus two employee assignments
 

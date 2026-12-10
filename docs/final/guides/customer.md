@@ -1,5 +1,7 @@
 # Customer guide
 
+**Live presentation timing:** the whole team has 15 minutes, with seven minutes for Shop and Warehouse together. Use [the current timed run sheet](TEAM_15_MINUTE_DEMO.md) and [one-page cue card](SHOP_WAREHOUSE_CUE_CARD.pdf). This page is a feature reference.
+
 Open `/shop/`. For the fictional demo, sign in as `customer@demo.test` with the purpose-created local password `LocalDemo!2026` (or the team's configured DEMO_PASSWORD). Do not use personal credentials for the course demo.
 
 1. Search products by name/SKU and combine category, price range, in-stock and sorting filters. Compare up to three products and open details to see warehouse availability and complementary products. Availability is indicative until placement.

@@ -1,5 +1,7 @@
 # Warehouse employee guide
 
+**Live presentation timing:** the whole team has 15 minutes, with seven minutes for Shop and Warehouse together. Use [the current timed run sheet](TEAM_15_MINUTE_DEMO.md) and [one-page cue card](SHOP_WAREHOUSE_CUE_CARD.pdf). This page is a feature reference.
+
 Open `/warehouse/`. Fictional demo account: `staff@demo.test`, local password `LocalDemo!2026` (or the team's DEMO_PASSWORD). This staff account is assigned to Local East and Local Central; requests for Local West are denied by the server. The network/access banner distinguishes three network warehouses from two employee assignments. The manager account can act across all three.
 
 1. Select a named assigned warehouse and load its queue. To find a particular order, enter its Order ID in the optional filter and click Load queue. Clear the filter and reload to see up to 100 recent task rows per type. The order filter applies to orders, shipments and returns; transfers and supplier purchases remain warehouse-wide. Use task tabs/search and the named loading state.

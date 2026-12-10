@@ -1,6 +1,6 @@
 # Twelve-minute team presentation
 
-**December 10 presenter update:** Indrajit is demonstrating Shop and Warehouse, followed by the manager presenter. Use [the current complete walkthrough](guides/SHOP_WAREHOUSE_DEMO_SCRIPT.md) and [one-page cue card](guides/SHOP_WAREHOUSE_CUE_CARD.pdf) for that arrangement. The original four-part outline below includes older resettable fixture examples; the current guide has verified live order IDs, prices and expanded operational features.
+**Current December 10 plan: 15 minutes for the entire team.** PPT 0:00–3:00; Indrajit Shop/Warehouse 3:00–10:00; Manager 10:00–14:00; shared contingency 14:00–15:00. Use [the final timed team script](guides/TEAM_15_MINUTE_DEMO.md) and [one-page cue card](guides/SHOP_WAREHOUSE_CUE_CARD.pdf). The four-part outline below is an earlier planning reference and must not override these current roles/timings.
 
 Four speaking parts, three minutes each, followed by three minutes of questions. Use the live application where available, with the committed screenshots as an offline fallback. These are timed speaking/demo cues; rehearse the handoffs and stop each part at its marked time. Do not claim public deployment until the team completes the deployment checklist.
 

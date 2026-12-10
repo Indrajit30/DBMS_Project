@@ -1,6 +1,6 @@
 # Shop + warehouse: complete presentation script
 
-**Presenter:** Indrajit. **Manager presenter:** your teammate. **Suggested duration:** 12–15 minutes, including clicks and sign-ins. A shorter route and backup examples are at the end.
+**Detailed reference, not the timed live script.** The entire team presentation is capped at **15 minutes**: PPT 3, Indrajit Shop/Warehouse 7, Manager 4, shared contingency 1. Follow [the final 15-minute team run sheet](TEAM_15_MINUTE_DEMO.md) for the live demo. The longer same-order return cycle below is for rehearsal, deeper explanation and questions; do not try to execute every step on stage.
 
 **Demo story:** one customer order → atomic reservation → eligible cancellation → packing and dispatch → customer tracking and return request → warehouse inspection → transfers and supplier receiving → manager handoff.
 
@@ -317,13 +317,8 @@ The records are live, so use the state shown now if a rehearsal or another teamm
 | A screenshot is needed | Use `docs/final/screenshots/`: current warehouse access, loading previews, supplier receiving, delivered/return and product comparison examples. Clearly call it a saved demonstration, not a live action. |
 | Campus Wi-Fi/service fails | Use the saved screenshots and narrate the expected transitions. Do not repeatedly create orders or manually alter inventory to force the presentation. |
 
-## 17. Shorter route if you have only 6–8 minutes
+## 17. Current live timing: seven minutes for Shop/Warehouse
 
-1. **45 seconds:** catalog search, filters and detail; point to all three warehouses. Mention comparison and related products rather than doing every click.
-2. **75 seconds:** place one new two-product order, note ID, explain atomic reservation and single-warehouse preference. Show prepared split order 400508 and partial-cancellation order 400522 instead of creating extra transactions.
-3. **90 seconds:** staff scope banner, order filter, pack → dispatch → simulated delivery.
-4. **60 seconds:** return to Shop, show tracking and request one eligible return.
-5. **75 seconds:** Warehouse receives and inspects that return; point to transfers, supplier receiving and history, using one prepared partial receipt if time permits.
-6. **15 seconds:** hand off to the manager presenter and mention the Gemini briefing there.
+Use [TEAM_15_MINUTE_DEMO.md](TEAM_15_MINUTE_DEMO.md) and its printable PDF. The timed route completes all Shop actions before switching to Warehouse, using a newly placed order for fulfillment and the separate already-delivered order 400518 for the return. This avoids repeated portal sign-ins. The PPT presenter has three minutes; the manager presenter has four; the final minute is shared contingency.
 
-If time is cut unexpectedly, prioritize **three-versus-two access clarity, atomic reservation, actual split fulfillment, cancellation versus return, packing versus dispatch, and inspection before restocking**. Transfers and supplier receipts are the next operational scope to show. Keep the detailed full guide for questions.
+Demonstrate the core stock/permission safeguards, point to the transfer/supplier controls instead of completing every optional operation, and hand over at elapsed 10:00. The longer reference above retains exact button names, explanations and fallback information for preparation and questions.
