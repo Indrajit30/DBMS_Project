@@ -95,3 +95,7 @@ Observed read-only Azure measurements: the original history query took 8,780.8 m
 ## Live Gemini verification — December 10
 
 The live Manager → Overview → Generate briefing request returned HTTP 200 with `source: gemini`. Its generated response described 11 waiting orders, zero delayed orders, three open returns and one transfer in transit at that snapshot. The first measured request took about 6.7 seconds including the database snapshot and provider call. The manager dashboard displayed “AI-generated interpretation”; this was not the factual fallback. Repeated identical metrics can reuse the five-minute cache. [Provider/UI evidence](evidence/gemini-live-2026-12-10.json) and [presentation screenshot](screenshots/gemini-briefing-2026-12-10.png) contain no API key.
+
+## Warehouse loading polish — December 10
+
+Initial queue loads, manual refreshes and the refresh following an action show a named loading panel with a spinner, animated metric/task placeholders and clear waiting text. Pending data is not displayed as zero and the initial empty-state prompt is hidden while fetching. The Load queue button shows its loading state; existing controls remain protected against overlapping actions. Animation respects reduced-motion preferences. Desktop/mobile previews, switching warehouse, failed-request recovery and both existing production browser journeys passed. See [desktop](screenshots/warehouse-loading-desktop.png) and [mobile](screenshots/warehouse-loading-mobile.png) previews.

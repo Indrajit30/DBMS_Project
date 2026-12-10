@@ -9,6 +9,7 @@ export function WarehouseApp() {
   const [tab, setTab] = useState("all"),
     [search, setSearch] = useState("");
   const [success, setSuccess] = useState("");
+  const [queueLoading, setQueueLoading] = useState(false);
   const [token, login] = useState(""),
     [wh, warehouse] = useState(""),
     [orderFilter, filterOrder] = useState(
@@ -49,11 +50,28 @@ export function WarehouseApp() {
     }
   }
   const base = "warehouse/" + wh;
+  async function loadQueue(warehouseId: string, session = token) {
+    setQueueLoading(true);
+    try {
+      const query = orderFilter
+        ? "?order_id=" + encodeURIComponent(orderFilter)
+        : "";
+      queue(
+        (
+          await request(
+            "warehouse/" + warehouseId + "/queue" + query,
+            undefined,
+            undefined,
+            session,
+          )
+        ).data,
+      );
+    } finally {
+      setQueueLoading(false);
+    }
+  }
   async function refresh() {
-    const query = orderFilter
-      ? "?order_id=" + encodeURIComponent(orderFilter)
-      : "";
-    queue((await request(base + "/queue" + query)).data);
+    await loadQueue(wh);
   }
   const keys = React.useRef(new Map<string, string>());
   function action(path: string, body: unknown = {}) {
@@ -92,7 +110,6 @@ export function WarehouseApp() {
           {success}
         </p>
       )}
-      {busy && <p role="status">Loading…</p>}
       {!token ? (
         <form
           className="warehouse-signin"
@@ -130,22 +147,7 @@ export function WarehouseApp() {
               );
               warehouse(first);
               login(result.access_token);
-              if (first)
-                queue(
-                  (
-                    await request(
-                      "warehouse/" +
-                        first +
-                        "/queue" +
-                        (orderFilter
-                          ? "?order_id=" + encodeURIComponent(orderFilter)
-                          : ""),
-                      undefined,
-                      undefined,
-                      result.access_token,
-                    )
-                  ).data,
-                );
+              if (first) await loadQueue(first, result.access_token);
             });
           }}
         >
@@ -155,7 +157,12 @@ export function WarehouseApp() {
           <label>
             Password <input name="password" type="password" required />
           </label>{" "}
-          <button disabled={busy}>Sign in</button>
+          <button disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+          {busy && (
+            <p className="workspace-signin-progress" role="status">
+              Connecting to your warehouse workspace…
+            </p>
+          )}
         </form>
       ) : (
         <fieldset disabled={busy}>
@@ -191,7 +198,13 @@ export function WarehouseApp() {
                 }}
               />
             </label>{" "}
-            <button onClick={() => run(refresh)}>Load queue</button>{" "}
+            <button
+              disabled={!wh}
+              aria-busy={queueLoading}
+              onClick={() => run(refresh)}
+            >
+              {queueLoading ? "Loading queue…" : "Load queue"}
+            </button>{" "}
             <button
               onClick={() => {
                 login("");
@@ -208,16 +221,30 @@ export function WarehouseApp() {
               manager.
             </p>
           )}
-          {wh && !data && (
+          {queueLoading && (
+            <WarehouseLoading
+              name={
+                locations.find((w) => String(w.warehouse_id) === wh)?.name ??
+                "your warehouse"
+              }
+              refreshing={Boolean(data)}
+              orderFilter={orderFilter}
+            />
+          )}
+          {wh && !data && !queueLoading && (
             <div className="workspace-empty">
-              <h2>Choose a warehouse, then load its queue</h2>
+              <h2>
+                {error
+                  ? "Your queue could not be loaded"
+                  : "Ready to load your warehouse"}
+              </h2>
               <p>
                 Enter an order ID to locate a specific customer order. Leave it
                 empty to see the latest tasks.
               </p>
             </div>
           )}
-          {data && (
+          {data && !queueLoading && (
             <>
               <div className="workspace-metrics">
                 {[
@@ -288,6 +315,7 @@ export function WarehouseApp() {
             </>
           )}
           {data &&
+            !queueLoading &&
             Object.entries(data)
               .filter(([section]) => tab === "all" || tab === section)
               .map(([section, rows]: [string, any[]]) => (
@@ -649,6 +677,77 @@ function TaskDetails({
           </p>
         </>
       )}
+    </div>
+  );
+}
+
+function WarehouseLoading({
+  name,
+  refreshing,
+  orderFilter,
+}: {
+  name: string;
+  refreshing: boolean;
+  orderFilter: string;
+}) {
+  return (
+    <div className="workspace-loading">
+      <div
+        className="workspace-loading-banner"
+        role="status"
+        aria-live="polite"
+      >
+        <span className="workspace-loading-mark" aria-hidden="true" />
+        <div>
+          <div className="workspace-kicker">FULFILLMENT DESK</div>
+          <h2>
+            {refreshing ? "Refreshing" : "Loading"} {name}
+          </h2>
+          <p>
+            {orderFilter
+              ? `Finding activity for order #${orderFilter}. `
+              : "Gathering your latest warehouse activity. "}
+            Orders, shipments, returns and incoming stock will appear here.
+          </p>
+        </div>
+        <span className="workspace-loading-caption">
+          This can take a few moments
+        </span>
+      </div>
+      <div className="workspace-loading-preview" aria-hidden="true">
+        <div className="workspace-metrics workspace-loading-metrics">
+          {[
+            "Unshipped orders",
+            "Active shipments",
+            "Return items",
+            "Transfer lines",
+            "Supplier orders",
+          ].map((label) => (
+            <div className="workspace-metric-placeholder" key={label}>
+              <span className="workspace-skeleton skeleton-number" />
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="workspace-loading-toolbar">
+          <span className="workspace-skeleton" />
+          <span className="workspace-skeleton" />
+        </div>
+        {[0, 1].map((index) => (
+          <div className="workspace-loading-card" key={index}>
+            <span className="workspace-skeleton skeleton-title" />
+            <span className="workspace-skeleton skeleton-copy" />
+            <div className="workspace-loading-row">
+              <span className="workspace-skeleton skeleton-copy" />
+              <span className="workspace-skeleton skeleton-action" />
+            </div>
+            <div className="workspace-loading-row">
+              <span className="workspace-skeleton skeleton-copy" />
+              <span className="workspace-skeleton skeleton-action" />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

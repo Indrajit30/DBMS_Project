@@ -1,0 +1,17 @@
+{
+  "verified_at": "2026-12-10T19:54:51.171875+00:00",
+  "typecheck": "passed",
+  "production_build": "passed",
+  "existing_browser_journeys": 2,
+  "manual_delayed_request_check": {
+    "initial_load": "passed",
+    "warehouse_switch": "passed",
+    "no_fake_zero_counts": "passed",
+    "empty_prompt_hidden_while_loading": "passed",
+    "mobile_overflow": false,
+    "reduced_motion": "passed",
+    "failed_request_recovery": "passed",
+    "browser_errors": 0
+  },
+  "production_data_mutations": false
+}
