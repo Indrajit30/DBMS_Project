@@ -58,7 +58,9 @@ test("guided purchasing, partial receiving, comparison and manager briefing", as
   await page.getByLabel("Supplier name").fill("Presentation Supplier");
   await page.getByLabel("Units ordered").fill("7");
   await page.getByRole("button", { name: "Submit purchase order" }).click();
-  const notice = page.getByRole("status");
+  const notice = page
+    .getByRole("status")
+    .filter({ hasText: /Purchase order #\d+ submitted/ });
   await expect(notice).toContainText(/Purchase order #\d+ submitted/);
   const id = (await notice.innerText()).match(/#(\d+)/)![1];
   const context = await browser.newContext({
