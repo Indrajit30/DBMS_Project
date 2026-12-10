@@ -1,5 +1,9 @@
 # December 10 presentation: recent orders and storefront
 
+## Current Shop and Warehouse presentation
+
+Indrajit presents both Shop and Warehouse, then hands off to the manager presenter. Use the [complete speaking/click guide](guides/SHOP_WAREHOUSE_DEMO_SCRIPT.md), [printable full script](guides/SHOP_WAREHOUSE_DEMO_SCRIPT.pdf), and [one-page cue card](guides/SHOP_WAREHOUSE_CUE_CARD.pdf). The guide includes the single-window sign-ins, verified current IDs, exception rules, fallback examples and questions to prepare for.
+
 ## Explain three warehouses versus two employee assignments
 
 The application has **three active warehouses: Local East, Local Central and Local West**. Start the demo in Manager → Overview to show all three network cards. Then sign into Warehouse as staff@demo.test: the employee is assigned only to East and Central. The staff page explicitly displays the network total, its two assigned locations and a selector labeled “Your assigned warehouses.” Manager access in Warehouse lists all three. These counts come from PostgreSQL, not hardcoded presentation text.
