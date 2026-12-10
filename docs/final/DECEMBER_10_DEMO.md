@@ -4,6 +4,14 @@
 
 The full team has **15 minutes maximum**: PPT 3, Indrajit Shop/Warehouse 7, Manager 4, contingency 1. Use the [final timed team run sheet](guides/TEAM_15_MINUTE_DEMO.md), [printable timed script](guides/TEAM_15_MINUTE_DEMO.pdf), and updated [one-page cue card](guides/SHOP_WAREHOUSE_CUE_CARD.pdf). The [longer reference guide](guides/SHOP_WAREHOUSE_DEMO_SCRIPT.md) is for rehearsal and questions, not a 12–15-minute slot for Indrajit alone.
 
+## Final simplification approved December 10
+
+Orders **400509–400523** were deleted at the user's explicit request. Orders through **400508** remain, with original placement dates. The cleanup saved a private, git-ignored restore snapshot and reversed the removed orders' inventory effects with compensating ledger entries; all six affected balances reconcile. Supplier purchases and transfers were retained.
+
+**400508** is now delivered through two real simulated-workflow shipments: **12 Arc Wireless Mice from East and one from Central**. No return has been requested yet. Demonstrate split fulfillment, tracking and a one-unit return from its East shipment on this same page. After checkout, the newly placed order is first and 400508 is immediately below it in normal chronological history. No pinned shortcut is used. Do not reset the order sequence; deleted rehearsal IDs are not reused.
+
+The active-workload manifest and queue counts below describe the earlier preparation, before this approved cleanup. Do not rerun `prepare-active-demo.mjs`: it would recreate the deleted rehearsal scenarios. Use `simplify-presentation-orders.mjs --apply` for the bounded, repeat-safe cleanup and `prepare-consolidated-demo.mjs --apply` to resume delivery of 400508 if necessary. The cleanup was exercised against isolated PostgreSQL reservations, dispatched shipments, received/inspected returns, history preservation, ledger reconciliation and repeat execution before applying to Azure.
+
 ## Explain three warehouses versus two employee assignments
 
 The application has **three active warehouses: Local East, Local Central and Local West**. Start the demo in Manager → Overview to show all three network cards. Then sign into Warehouse as staff@demo.test: the employee is assigned only to East and Central. The staff page explicitly displays the network total, its two assigned locations and a selector labeled “Your assigned warehouses.” Manager access in Warehouse lists all three. These counts come from PostgreSQL, not hardcoded presentation text.

@@ -41,16 +41,16 @@
 <p>Use <strong>two explicitly different orders</strong>:</p>
 <ul>
 <li><strong>NEW_ORDER_ID:</strong> a new two-product purchase for reservation, cancellation and warehouse fulfillment.</li>
-<li><strong>RETURN_ORDER_ID = 400518:</strong> an already-delivered charger order for a customer return request and warehouse inspection.</li>
+<li><strong>SPLIT_AND_RETURN_ORDER_ID = 400508:</strong> one prepared, delivered split order for both the allocation explanation and the customer return request/warehouse inspection.</li>
 </ul>
-<p>This lets you complete <strong>all Shop actions first, then all Warehouse actions</strong>, with only one Shop → Warehouse portal switch. Do not present the prepared delivered order as the new order you have just placed. The prepared split order <strong>400508</strong> is a third, read-only example used briefly to explain allocation.</p>
+<p>This lets you complete <strong>all Shop actions first, then all Warehouse actions</strong>, with only one Shop → Warehouse portal switch. Do not present the prepared delivered order as the new order you have just placed. Order <strong>400508</strong> covers both the split example and the return; stay on its detail page for S4–S5.</p>
 <p>You will <strong>execute</strong> checkout, eligible cancellation, packing/dispatch, and a return request/receipt/inspection. You will <strong>show and explain</strong> comparison, transfers, supplier receiving and history without processing every example. This covers the important features within seven minutes.</p>
 <h2>Before the timer starts</h2>
 <ul>
 <li>Open https://multiwarehouse.onrender.com/shop/ and make sure the service is awake. If the browser will remain on Shop while the slides run elsewhere, you can sign in beforehand. Do not rely on its memory login/cart surviving browser navigation to a slide deck.</li>
 <li>Have <code>customer@demo.test</code> and <code>staff@demo.test</code> ready. Both use <strong>LocalDemo!2026</strong>. Sign in near the relevant part; tokens last about 15 minutes.</li>
 <li>Keep the updated one-page cue card beside you. Write down <strong>NEW_ORDER_ID</strong>, the new <strong>RMA</strong>, and <strong>RETURN_ORDER_ID</strong>.</li>
-<li>Prepared examples were checked read-only on December 10: split <strong>400508 = East 12 + Central 1</strong>; delivered return candidate <strong>400518</strong>; pending return <strong>400519</strong>; received return <strong>400520</strong>; transfers <strong>502/503</strong>; partial supplier order <strong>66</strong>.</li>
+<li>Prepared examples were checked read-only on December 10: delivered split and return candidate <strong>400508 = East 12 + Central 1</strong>; rehearsal orders <strong>400509–400523 were removed with user approval</strong>; transfers <strong>502/503</strong>; partial supplier order <strong>66</strong>.</li>
 <li>Keep manager mutations until the handoff: agree not to quarantine the demo return batch or consume the prepared examples before your turn. A quarantined batch would correctly block a restockable inspection. Your friend should use a fresh manager session near their turn and refresh current risk evidence after your inventory changes. Do not use a fixed old transfer quantity in the spoken script.</li>
 <li>Use in-app refresh controls. A full browser reload or portal switch resets the portal's in-memory login. Wait for the warehouse loading panel rather than refreshing repeatedly.</li>
 </ul>
@@ -78,19 +78,19 @@
 <p>“I am placing one order with two product lines. Either every line reserves successfully or the transaction rolls back. PostgreSQL locking and guarded updates prevent overselling; an idempotency key protects retries. The allocator prefers one eligible warehouse for the full order. Prices are captured at purchase time, and payment and delivery estimates are simulated.”</p>
 </blockquote>
 <h3>4:45–5:25 — Partial cancellation and a prepared split</h3>
-<p><strong>Click:</strong> On NEW_ORDER_ID, cancel <strong>one unshipped mouse</strong>. One mouse and one cable remain. Then My orders → <strong>400508</strong>; show its two reserved fulfillment plans, <strong>12 East + 1 Central</strong>. Do not buy thirteen Arc Mice again; the example's stock is already reserved.</p>
+<p><strong>Click:</strong> On NEW_ORDER_ID, cancel <strong>one unshipped mouse</strong>. One mouse and one cable remain. Then My orders → <strong>400508</strong>; show its two delivered shipments, <strong>12 East + 1 Central</strong>. It is the newest retained order, directly below the order created during the demo.</p>
 <p><strong>Say:</strong></p>
 <blockquote>
 <p>“Only unshipped quantities can be canceled; this releases one reservation while the rest of the order continues. Here is a separate prepared split order: thirteen Arc Mice, twelve from East and one from Central. It remains one order with warehouse- and lot-specific allocations for separate fulfillment.”</p>
 </blockquote>
 <p>Do not claim a real refund. The detail header retains the original purchase-time total; canceled quantities are shown separately.</p>
 <h3>5:25–6:10 — Delivered tracking and customer return</h3>
-<p><strong>Click:</strong> My orders → <strong>400518</strong>. Point briefly to its delivered timeline and eligible return action. <strong>Return delivered units → quantity 1 → changed mind → Submit return request</strong>. Record the RMA. RETURN_ORDER_ID is <strong>400518</strong>. Briefly show <strong>Order updates</strong> if on time.</p>
+<p><strong>Click:</strong> Stay on order <strong>400508</strong>. Point briefly to its delivered timeline and eligible return action. <strong>Return delivered units → quantity 1 → changed mind → Submit return request</strong>. Record the RMA. RETURN_ORDER_ID is <strong>400508</strong>. Briefly show <strong>Order updates</strong> if on time.</p>
 <p><strong>Say:</strong></p>
 <blockquote>
-<p>“This is an earlier delivered order, separate from the new purchase. Customers see only their own orders and shipment events. Shipped units cannot be canceled; eligible delivered units use a forty-five-day return window. This request creates an RMA, but does not make the item saleable or process a refund.”</p>
+<p>“The same split order has now been delivered, so I can request a return here without opening another order. Customers see only their own orders and shipment events. Shipped units cannot be canceled; eligible delivered units use a forty-five-day return window. This request creates an RMA, but does not make the item saleable or process a refund.”</p>
 </blockquote>
-<p>If 400518 is no longer returnable because a rehearsal already requested it, show its existing RMA or use prepared pending return <strong>400519</strong>. Set RETURN_ORDER_ID accordingly; do not create a duplicate request. If already received, <strong>400520</strong> is the inspection-only fallback.</p>
+<p>Request just <strong>one East-shipment unit</strong> so staff can receive and inspect it at Local East. If a rehearsal already created the request, show that existing RMA; do not request the same unit again. Orders 400518–400520 no longer exist.</p>
 <h3>6:10–6:35 — Warehouse scope</h3>
 <p><strong>Click:</strong> Warehouse → sign in as <strong>staff@demo.test</strong>. Show the network/access banner and select <strong>Local East</strong>.</p>
 <p><strong>Say:</strong></p>
@@ -110,7 +110,7 @@
 <blockquote>
 <p>“Receipt puts the returned unit into physical stock and unavailable stock together. Inspection determines whether it can be sold again. Only an eligible restockable outcome releases it for sale; damaged or quarantined returned units remain unavailable. Retries cannot add the same returned stock twice.”</p>
 </blockquote>
-<p>The return row disappearing after inspection is expected: it is no longer pending. If short on time, use already-received return <strong>400520</strong> and demonstrate inspection only, clearly saying receipt was prepared earlier.</p>
+<p>The return row disappearing after inspection is expected: it is no longer pending. If short on time, explain inspection after receiving the return; do not switch to a deleted rehearsal order.</p>
 <h3>8:40–9:25 — Transfers, supplier receiving and ledger</h3>
 <p><strong>Click:</strong> Clear Order ID, Load queue. Use <strong>Transfers</strong>, <strong>Purchases</strong>, then <strong>History</strong>. Show transfer <strong>503</strong>'s incoming remainder, PO <strong>66</strong>'s partial receipt counter/batch, and recent stock movements. <strong>Do not process additional transfer/supplier receipts in the baseline seven-minute script.</strong> Your friend owns the corresponding manager decisions.</p>
 <p><strong>Say:</strong></p>
@@ -177,9 +177,9 @@
 <ul>
 <li>Shop: customer@demo.test; Warehouse: staff@demo.test; Manager: manager@demo.test. Password for all demo roles: <strong>LocalDemo!2026</strong>.</li>
 <li>NEW_ORDER_ID: <strong><em>_</em></strong><strong><em>_</em></strong><strong><em>_. Source: </em></strong><strong><em>_</em></strong><strong><em>_</em></strong>_.</li>
-<li>RETURN_ORDER_ID: <strong>400518</strong> unless using a fallback. RMA: <strong><em>_</em></strong><strong><em>_</em></strong>____.</li>
+<li>RETURN_ORDER_ID: <strong>400508</strong>, choose one unit from Local East. RMA: <strong><em>_</em></strong><strong><em>_</em></strong>____.</li>
 <li>Split example: <strong>400508</strong>, thirteen Arc Mice, <strong>East 12 + Central 1</strong>.</li>
-<li>Return fallbacks: <strong>400519</strong> awaiting receipt in East; <strong>400520</strong> already received and ready for inspection in East.</li>
+<li>If rehearsing again, use the existing RMA for 400508 rather than creating duplicate returns.</li>
 <li>Transfers <strong>502/503</strong>, supplier PO <strong>66</strong> are demonstration references; quantities change when processed.</li>
 <li>The <a href="SHOP_WAREHOUSE_DEMO_SCRIPT.md">full reference guide</a> contains deeper click instructions, professor Q&amp;A and recovery steps. Do not read every paragraph of that reference during the timed demo.</li>
 </ul></body></html>
