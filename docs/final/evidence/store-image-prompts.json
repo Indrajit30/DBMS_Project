@@ -1,0 +1,77 @@
+{
+  "generated_on": "2026-12-08",
+  "mode": "built-in image_gen",
+  "use": "Illustrative original images for fictional electronics families; not manufacturer images or verified specifications.",
+  "delivery": "WebP files in apps/web/public/images/; original generated PNGs remain in Codex generated_images. Format-compressed for web delivery.",
+  "product_prompt_template": "Use case: product-mockup. Asset: square 1024x1024 fictional electronics storefront product photograph. Subject: {subject}. Photograph ONLY the specified product, centered with generous margins taking up about 65% of the frame, on a warm ivory seamless studio tabletop and backdrop. Soft natural side light from upper left, subtle realistic contact shadow, elegant premium ecommerce styling, accurate recognizable construction, gentle sage/cream/charcoal color palette. No other products, no people, no hands, no plants, no text, no watermark, no logos, no commercial brand markings. Crisp photorealism; illustrative sample product, not a real branded manufacturer image.",
+  "products": [
+    {
+      "path": "apps/web/public/images/products/mouse.webp",
+      "subject": "one ergonomic off-white wireless computer mouse, three-quarter angle"
+    },
+    {
+      "path": "apps/web/public/images/products/keyboard.webp",
+      "subject": "one compact sage-green mechanical computer keyboard, three-quarter top view"
+    },
+    {
+      "path": "apps/web/public/images/products/hub.webp",
+      "subject": "one slim brushed silver USB-C hub with distinct USB-A and HDMI ports and a short USB-C lead"
+    },
+    {
+      "path": "apps/web/public/images/products/stand.webp",
+      "subject": "one sculpted brushed aluminum open laptop stand, empty, no laptop"
+    },
+    {
+      "path": "apps/web/public/images/products/webcam.webp",
+      "subject": "one small charcoal USB webcam with visible glass lens and a monitor mounting clip"
+    },
+    {
+      "path": "apps/web/public/images/products/headphones.webp",
+      "subject": "one charcoal over-ear wireless headphones with soft padded earcups"
+    },
+    {
+      "path": "apps/web/public/images/products/dock.webp",
+      "subject": "one minimalist white desktop charging dock with a round wireless charging stand and small base"
+    },
+    {
+      "path": "apps/web/public/images/products/cable.webp",
+      "subject": "one neatly coiled forest-green braided USB-C to USB-C cable with both connectors clearly visible"
+    },
+    {
+      "path": "apps/web/public/images/products/ssd.webp",
+      "subject": "one small portable solid-state drive in a dark gray rounded aluminum enclosure with a short USB-C cable"
+    },
+    {
+      "path": "apps/web/public/images/products/light.webp",
+      "subject": "one sleek charcoal monitor light bar with central mounting clip, detached from any screen"
+    },
+    {
+      "path": "apps/web/public/images/products/speaker.webp",
+      "subject": "one small sage portable Bluetooth speaker with fabric mesh grille"
+    },
+    {
+      "path": "apps/web/public/images/products/adapter.webp",
+      "subject": "one compact cream universal travel power adapter with visible retractable plug details"
+    },
+    {
+      "path": "apps/web/public/images/products/pad.webp",
+      "subject": "one muted sage rectangular fabric desk mouse pad with softly rounded corners"
+    },
+    {
+      "path": "apps/web/public/images/products/phone-stand.webp",
+      "subject": "one compact brushed silver desktop phone stand, empty, no phone"
+    },
+    {
+      "path": "apps/web/public/images/products/power-bank.webp",
+      "subject": "one cream portable power bank with USB-C port, no numbers or branding"
+    }
+  ],
+  "charger": {
+    "path": "apps/web/public/images/products/charger.webp",
+    "prompt": "Use case: product-mockup. Asset: square 1024x1024 fictional electronics storefront product photograph. Subject: one compact cream USB-C wall charger with two small USB-C sockets and simple US plug pins, centered three-quarter view on a warm ivory seamless studio tabletop. Product about 65% of frame, generous margins, soft natural light upper left and realistic contact shadow. Premium minimalist ecommerce photography, crisp and accurate construction. No other objects, no people, no logos, no numbers, no text, no watermark. Illustrative fictional product, no actual branded manufacturer implied."
+  },
+  "hero": {
+    "path": "apps/web/public/images/store-hero.webp",
+    "prompt": "Use case: product-mockup. Asset type: storefront editorial hero photograph, landscape 1536x1024. Create a photorealistic premium unbranded desk arrangement for a fictional electronics accessories shop: a compact sage mechanical keyboard, off-white wireless mouse, charcoal over-ear headphones, slim silver USB-C hub, a neatly coiled USB-C cable and a small cream wall charger. Warm ivory seamless tabletop with subtle pale sage blocks, natural morning light from left, soft realistic shadows, refined minimalist editorial product photography. All products accurately formed and distinct, no visible logos, no text, no watermark, no people. Composition: arrangement toward right two-thirds, calm negative space on left, generous framing, muted forest green and warm neutral palette. This is an illustrative fictional product scene, not branded product advertising."
+  }
+}

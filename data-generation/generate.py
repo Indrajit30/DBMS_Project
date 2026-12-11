@@ -58,6 +58,15 @@ PRODUCT_TYPES = (
     "Headphones", "Charging Dock", "USB-C Cable", "Portable SSD", "Monitor Light",
     "Bluetooth Speaker", "Travel Adapter", "Mouse Pad", "Phone Stand", "Power Bank",
 )
+PRODUCT_CATEGORY_BY_TYPE = {
+    "Wireless Mouse": "input", "Compact Keyboard": "input",
+    "USB-C Hub": "connectivity", "USB-C Cable": "connectivity",
+    "Laptop Stand": "workspace", "Webcam": "workspace", "Monitor Light": "workspace",
+    "Mouse Pad": "workspace", "Phone Stand": "workspace",
+    "Headphones": "audio", "Bluetooth Speaker": "audio",
+    "Charging Dock": "power", "Travel Adapter": "power", "Power Bank": "power",
+    "Portable SSD": "storage",
+}
 PRODUCT_CATEGORIES = ("input", "connectivity", "workspace", "audio", "power", "storage")
 
 TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -250,7 +259,7 @@ def create_spool(args: argparse.Namespace, root: Path) -> dict[str, int]:
     customer_user_ids = [stable_user_id(args.seed, f"customer:{i}") for i in range(1, customer_count + 1)]
     # Hash a fresh unrecorded password so generated accounts have valid, unusable credentials.
     non_login_hash = bcrypt.hashpw(secrets.token_bytes(32), bcrypt.gensalt(rounds=12)).decode()
-    created_at = timestamp(start)
+    created_at = timestamp(start - timedelta(days=100))
 
     spool.emit("users", (manager_id, "manager@synthetic.example.test", non_login_hash, "manager", "active", 0, created_at, created_at))
     for index, user_id in enumerate(employee_ids, start=1):
@@ -276,7 +285,7 @@ def create_spool(args: argparse.Namespace, root: Path) -> dict[str, int]:
     total_weighted_units = item_target * 1.55 * 1.38
     for product_id in range(1, product_count + 1):
         ptype = PRODUCT_TYPES[(product_id * 7 + args.seed) % len(PRODUCT_TYPES)]
-        category = PRODUCT_CATEGORIES[(product_id * 3) % len(PRODUCT_CATEGORIES)]
+        category = PRODUCT_CATEGORY_BY_TYPE[ptype]
         price = f"{round(7.99 + ((product_id * 137) % 29000) / 100, 2):.2f}"
         name = f"Synthetic {ptype} {product_id:04d}"
         spool.emit("products", (product_id, f"SYN-{product_id:06d}", name, category, price, True, created_at, created_at))
@@ -293,7 +302,7 @@ def create_spool(args: argparse.Namespace, root: Path) -> dict[str, int]:
             lot_id += 1
             lot_id_for[(product_id, lot_number)] = lot_id
             lot_code = f"GEN-{product_id:06d}-{lot_number + 1}"
-            lot_received = start + timedelta(days=(product_id * 17 + lot_number * 131) % 900)
+            lot_received = start - timedelta(days=1 + (product_id * 17 + lot_number * 131) % 90)
             spool.emit("lots", (lot_id, product_id, lot_code, timestamp(lot_received), None, "active", timestamp(lot_received)))
             for warehouse_id in range(1, 4):
                 share = WAREHOUSE_SHARE[warehouse_id - 1]
@@ -339,7 +348,7 @@ def create_spool(args: argparse.Namespace, root: Path) -> dict[str, int]:
                 spool.emit("po_items", (po_item_id, po_id, product_id, qty, qty, lot_id))
 
     order_days = []
-    eligible_days = [start.date() + timedelta(days=i) for i in range(5 * 365 - 60)]
+    eligible_days = [start.date() + timedelta(days=i) for i in range(5 * 365 - 3)]
     day_weights = []
     for current in eligible_days:
         seasonal = 1.45 if current.month in (11, 12) else 1.0
@@ -379,6 +388,8 @@ def create_spool(args: argparse.Namespace, root: Path) -> dict[str, int]:
     return_rows = 0
 
     for order_id, placed_at in enumerate(order_days, start=1):
+        if order_id % 50000 == 0:
+            print(f"staged {order_id:,} orders", flush=True)
         customer_index = draw_weighted(rng, customer_cumulative)
         customer_id = customer_index + 1
         region = region_for_customer[customer_index]
@@ -516,13 +527,13 @@ def create_spool(args: argparse.Namespace, root: Path) -> dict[str, int]:
                 delivered_shipment_items += 1
                 spool.emit("shipment_items", (shipment_item_id, shipment_id, order_id, warehouse_id, current_allocation_id, current_lot_id, shipped_quantity))
 
-                if rng.random() < 0.06:
+                if rng.random() < 0.06 and (as_of - delivered_at).days >= 6:
                     return_id += 1
                     return_item_id += 1
                     inspection_id += 1
                     return_rows += 1
                     returned_quantity = rng.randint(1, shipped_quantity)
-                    received_at = delivered_at + timedelta(days=rng.randint(5, 45))
+                    received_at = delivered_at + timedelta(days=rng.randint(5, min(45, (as_of - delivered_at).days - 1)))
                     inspected_at = received_at + timedelta(days=1)
                     outcome = rng.choices(("restockable", "quarantine", "damaged"), weights=(0.72, 0.18, 0.10), k=1)[0]
                     disposition = {"restockable": "restock", "quarantine": "quarantine", "damaged": "damage"}[outcome]
@@ -642,6 +653,7 @@ def create_spool(args: argparse.Namespace, root: Path) -> dict[str, int]:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Generate and load a reproducible synthetic warehouse workload.")
     parser.add_argument("--database-url", default=None, help="PostgreSQL URL; defaults to DATABASE_URL")
+    parser.add_argument("--report", type=Path, default=None, help="Write actual load statistics to this JSON path")
     parser.add_argument("--seed", type=int, default=20261022)
     parser.add_argument("--as-of", default="2026-10-22T23:59:59+00:00", help="Fixed ISO timestamp; include UTC offset")
     parser.add_argument("--customers", type=int, default=50_000)
@@ -688,7 +700,7 @@ def main() -> None:
             table_stats = measure_table_stats(connection)
         elapsed = time.perf_counter() - start_time
         load_seconds = time.perf_counter() - loading_started
-        print(json.dumps({
+        report = {
             "seed": args.seed,
             "as_of": args.as_of,
             "loaded_rows": loaded,
@@ -696,7 +708,11 @@ def main() -> None:
             "staging_seconds": round(staging_seconds, 2),
             "database_load_seconds": round(load_seconds, 2),
             "elapsed_seconds": round(elapsed, 2),
-        }, indent=2))
+        }
+        print(json.dumps(report, indent=2))
+        if args.report:
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(json.dumps(report, indent=2) + "\n")
 
 
 def apply_movement_totals(connection: psycopg.Connection, as_of: datetime) -> None:

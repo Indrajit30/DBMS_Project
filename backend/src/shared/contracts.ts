@@ -50,3 +50,13 @@ export type CursorPageQuery = {
   limit?: number;
   cursor?: string;
 };
+
+export const RETURN_REASON_CODES = [
+  "defective",
+  "damaged_on_arrival",
+  "changed_mind",
+  "wrong_item",
+] as const;
+
+// Course demo policy, shared with the quality cohort and customer eligibility checks.
+export const DEFAULT_RETURN_WINDOW_DAYS = 45;

@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Final team demo — 15 minutes</title><style>@page{size:A4}*{box-sizing:border-box}body{font:10pt/1.45 Arial,sans-serif;color:#203b35;margin:0}h1{font-size:23pt;line-height:1.15;letter-spacing:-.6px;color:#183d34;margin:0 0 14pt}h2{font-size:14pt;line-height:1.25;border-top:1px solid #cbd7ca;padding-top:12pt;margin:23pt 0 9pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}p{margin:6pt 0}a{color:#285c46}li{margin:4pt 0}ul,ol{padding-left:19pt}blockquote{margin:10pt 0;padding:7pt 12pt;background:#eef3e7;border-left:3pt solid #537947;break-inside:avoid}blockquote p{margin:4pt 0}table{width:100%;border-collapse:collapse;font-size:8.8pt;margin:10pt 0;overflow-wrap:anywhere}th,td{border:1px solid #d2ddd0;padding:6pt;text-align:left;vertical-align:top}th{background:#eaf0e5}tr{break-inside:avoid}thead{display:table-header-group}code{font:9pt Consolas,monospace;background:#eef3e7;padding:1pt 3pt}strong{color:#173c30}.portal-links{font-size:9pt;margin-bottom:16pt;padding:10pt;background:#eef3e7;border-radius:6pt}</style></head><body><div class="portal-links"><a href="https://multiwarehouse.onrender.com/shop/">Open Shop</a> · <a href="https://multiwarehouse.onrender.com/warehouse/">Open Warehouse</a> · December 10, 2026 · Fictional course demonstration</div><h1>Final team run sheet — 15 minutes maximum</h1>
+<p><strong>This replaces the earlier 12–15-minute allocation for Shop/Warehouse alone.</strong> Plan <strong>14 minutes of content plus one minute of contingency</strong>. All times below are elapsed from the start of the PPT, not from your own turn.</p>
+<table>
+<thead>
+<tr>
+<th>Elapsed time</th>
+<th>Presenter</th>
+<th>Budget</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00–3:00</td>
+<td>PPT presenter</td>
+<td>3 minutes maximum</td>
+<td>Problem, three-warehouse scope, roles, architecture and evidence</td>
+</tr>
+<tr>
+<td>3:00–10:00</td>
+<td>Indrajit</td>
+<td>7 minutes maximum</td>
+<td>Shop and Warehouse demo</td>
+</tr>
+<tr>
+<td>10:00–14:00</td>
+<td>Manager presenter</td>
+<td>4 minutes maximum</td>
+<td>Network overview, one risk/decision, Gemini and audit</td>
+</tr>
+<tr>
+<td>14:00–15:00</td>
+<td>Team</td>
+<td>1 minute</td>
+<td>Loading/transition contingency or a brief question; not another feature tour</td>
+</tr>
+</tbody>
+</table>
+<p>If the PPT ends at 2:00, keep the saved minute as contingency. Do not expand every subsequent section. Hand off to Manager by <strong>10:00</strong> and finish planned content by <strong>14:00</strong>. Use one visible timer, started with the first PPT slide.</p>
+<h2>The time-saving change</h2>
+<p>Use <strong>two explicitly different orders</strong>:</p>
+<ul>
+<li><strong>NEW_ORDER_ID:</strong> a new two-product purchase for reservation, cancellation and warehouse fulfillment.</li>
+<li><strong>SPLIT_AND_RETURN_ORDER_ID = 400508:</strong> one prepared, delivered split order for both the allocation explanation and the customer return request/warehouse inspection.</li>
+</ul>
+<p>This lets you complete <strong>all Shop actions first, then all Warehouse actions</strong>, with only one Shop → Warehouse portal switch. Do not present the prepared delivered order as the new order you have just placed. Order <strong>400508</strong> covers both the split example and the return; stay on its detail page for S4–S5.</p>
+<p>You will <strong>execute</strong> checkout, eligible cancellation, packing/dispatch, and a return request/receipt/inspection. You will <strong>show and explain</strong> comparison, transfers, supplier receiving and history without processing every example. This covers the important features within seven minutes.</p>
+<h2>Before the timer starts</h2>
+<ul>
+<li>Open https://multiwarehouse.onrender.com/shop/ and make sure the service is awake. If the browser will remain on Shop while the slides run elsewhere, you can sign in beforehand. Do not rely on its memory login/cart surviving browser navigation to a slide deck.</li>
+<li>Have <code>customer@demo.test</code> and <code>staff@demo.test</code> ready. Both use <strong>LocalDemo!2026</strong>. Sign in near the relevant part; tokens last about 15 minutes.</li>
+<li>Keep the updated one-page cue card beside you. Write down <strong>NEW_ORDER_ID</strong>, the new <strong>RMA</strong>, and <strong>RETURN_ORDER_ID</strong>.</li>
+<li>Prepared examples were checked read-only on December 10: delivered split and return candidate <strong>400508 = East 12 + Central 1</strong>; rehearsal orders <strong>400509–400523 were removed with user approval</strong>; transfers <strong>502/503</strong>; partial supplier order <strong>66</strong>.</li>
+<li>Keep manager mutations until the handoff: agree not to quarantine the demo return batch or consume the prepared examples before your turn. A quarantined batch would correctly block a restockable inspection. Your friend should use a fresh manager session near their turn and refresh current risk evidence after your inventory changes. Do not use a fixed old transfer quantity in the spoken script.</li>
+<li>Use in-app refresh controls. A full browser reload or portal switch resets the portal's in-memory login. Wait for the warehouse loading panel rather than refreshing repeatedly.</li>
+</ul>
+<h2>PPT presenter — 0:00–3:00</h2>
+<p>Aim for three or four concise slides. Do not also tour the application during this slot.</p>
+<ul>
+<li><strong>0:00–0:45:</strong> the operational problem: one retailer, three warehouses, customers ordering while staff fulfill/receive/inspect stock.</li>
+<li><strong>0:45–1:20:</strong> roles and scope: customer ownership, employee warehouse assignments, manager network access.</li>
+<li><strong>1:20–2:15:</strong> architecture and database design: React/TypeScript, Express/TypeScript, shared PostgreSQL; order item → allocation → lot → shipment item → return item; balances plus ledger and transaction boundaries. Mention the real million-plus order-item dataset and fictional demo transactions.</li>
+<li><strong>2:15–3:00:</strong> important safeguards and positioning. Name actual alternatives such as Zoho Inventory, Odoo Inventory and Cin7 Core using the existing positioning slide; do not claim superiority over commercial products. End with the live-demo handoff.</li>
+</ul>
+<p>Suggested final line: “Indrajit will now demonstrate how the customer and warehouse workflows preserve these stock and access rules.”</p>
+<h2>Indrajit — exact seven-minute click-and-say script</h2>
+<h3>3:00–3:35 — Catalog, availability and three warehouses</h3>
+<p><strong>Click:</strong> Show one category/stock filter, then clear it. Search <strong>DEMO-MOUSE</strong>, open <strong>Wireless Mouse</strong>, and point to East, Central and West availability. Briefly point to comparison/related-product support; do not build a full comparison table live.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“The shop supports search, category, price and stock filters, sorting, product comparison and complementary products. This product shows availability across all three warehouses. These are fictional products. Availability is rechecked when we place the order; adding to the bag does not reserve stock.”</p>
+</blockquote>
+<h3>3:35–4:45 — New checkout and atomic reservation</h3>
+<p><strong>Click:</strong> Add <strong>2 Wireless Mice / DEMO-MOUSE</strong>, then use Shop essentials and search <strong>DEMO-CABLE</strong> to add <strong>1 USB-C Cable</strong>. View bag, Continue to checkout, and sign in as the customer if prompted. Fill <strong>Professor Demo / 10 Demo Avenue / Newark / 07102 / East / Standard</strong>. Place once. Write down <strong>NEW_ORDER_ID</strong> and its source warehouse, normally East.</p>
+<p>At preflight, both products were $20 each: original merchandise total <strong>$60</strong>. Use the actual prices displayed if they changed.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“I am placing one order with two product lines. Either every line reserves successfully or the transaction rolls back. PostgreSQL locking and guarded updates prevent overselling; an idempotency key protects retries. The allocator prefers one eligible warehouse for the full order. Prices are captured at purchase time, and payment and delivery estimates are simulated.”</p>
+</blockquote>
+<h3>4:45–5:25 — Partial cancellation and a prepared split</h3>
+<p><strong>Click:</strong> On NEW_ORDER_ID, cancel <strong>one unshipped mouse</strong>. One mouse and one cable remain. Then My orders → <strong>400508</strong>; show its two delivered shipments, <strong>12 East + 1 Central</strong>. It is the newest retained order, directly below the order created during the demo.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Only unshipped quantities can be canceled; this releases one reservation while the rest of the order continues. Here is a separate prepared split order: thirteen Arc Mice, twelve from East and one from Central. It remains one order with warehouse- and lot-specific allocations for separate fulfillment.”</p>
+</blockquote>
+<p>Do not claim a real refund. The detail header retains the original purchase-time total; canceled quantities are shown separately.</p>
+<h3>5:25–6:10 — Delivered tracking and customer return</h3>
+<p><strong>Click:</strong> Stay on order <strong>400508</strong>. Point briefly to its delivered timeline and eligible return action. <strong>Return delivered units → quantity 1 → changed mind → Submit return request</strong>. Record the RMA. RETURN_ORDER_ID is <strong>400508</strong>. Briefly show <strong>Order updates</strong> if on time.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“The same split order has now been delivered, so I can request a return here without opening another order. Customers see only their own orders and shipment events. Shipped units cannot be canceled; eligible delivered units use a forty-five-day return window. This request creates an RMA, but does not make the item saleable or process a refund.”</p>
+</blockquote>
+<p>Request just <strong>one East-shipment unit</strong> so staff can receive and inspect it at Local East. If a rehearsal already created the request, show that existing RMA; do not request the same unit again. Orders 400518–400520 no longer exist.</p>
+<h3>6:10–6:35 — Warehouse scope</h3>
+<p><strong>Click:</strong> Warehouse → sign in as <strong>staff@demo.test</strong>. Show the network/access banner and select <strong>Local East</strong>.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Our network has three warehouses. This employee is assigned to East and Central, so the selector lists two. Managers can oversee all three. The API enforces these permissions. These cards count pending warehouse work, not all historical orders.”</p>
+</blockquote>
+<h3>6:35–7:50 — Fulfill the new order</h3>
+<p><strong>Click:</strong> Enter <strong>NEW_ORDER_ID</strong>, Load queue. Orders → <strong>Pick and pack</strong>. Shipments → <strong>Dispatch shipment</strong> → <strong>Simulate in transit</strong>. Wait for each operation to finish. Point to tracking and the delivery simulation button. Click <strong>Simulate delivery</strong> only if comfortably on time; delivery is already demonstrated by the prepared return order.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Packing identifies the reserved contents but does not yet remove physical stock. Dispatch rechecks eligibility and updates physical stock, reservations and the movement ledger together. The canceled mouse is excluded, and a repeated completed dispatch cannot deduct stock twice. Carrier events are simulated for the demonstration.”</p>
+</blockquote>
+<p>Do not return to Shop to prove the new timeline during this timed version. Its customer tracking behavior was already shown on the prepared delivered order.</p>
+<h3>7:50–8:40 — Receive and inspect the return</h3>
+<p><strong>Click:</strong> Stay in Warehouse. Replace the order filter with <strong>RETURN_ORDER_ID</strong>, Load queue, Returns. Match the RMA → <strong>Receive return</strong> → explain the outcomes → <strong>restockable</strong> after assuming the fictional item passes inspection.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Receipt puts the returned unit into physical stock and unavailable stock together. Inspection determines whether it can be sold again. Only an eligible restockable outcome releases it for sale; damaged or quarantined returned units remain unavailable. Retries cannot add the same returned stock twice.”</p>
+</blockquote>
+<p>The return row disappearing after inspection is expected: it is no longer pending. If short on time, explain inspection after receiving the return; do not switch to a deleted rehearsal order.</p>
+<h3>8:40–9:25 — Transfers, supplier receiving and ledger</h3>
+<p><strong>Click:</strong> Clear Order ID, Load queue. Use <strong>Transfers</strong>, <strong>Purchases</strong>, then <strong>History</strong>. Show transfer <strong>503</strong>'s incoming remainder, PO <strong>66</strong>'s partial receipt counter/batch, and recent stock movements. <strong>Do not process additional transfer/supplier receipts in the baseline seven-minute script.</strong> Your friend owns the corresponding manager decisions.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Warehouse staff can also receive interwarehouse transfers and supplier deliveries in parts. Stock on the road is not counted at both sites. The system rejects over-receipt, keeps held or expired goods unavailable and preserves batch identity. This history records the physical, reserved and unavailable changes.”</p>
+</blockquote>
+<p>If at least 15 seconds ahead, perform <strong>one</strong> extra action: receive one currently outstanding unit on incoming transfer 503 <strong>or</strong> receive two chargers against PO 66 while keeping its batch. Use displayed current quantities, not the old preflight count. Do not attempt both.</p>
+<h3>9:25–10:00 — Handoff</h3>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“We have demonstrated atomic order placement, eligible cancellation, fulfillment and return inspection, and shown the transfer and supplier workflows. They use one shared stock model with traceable movements. My teammate will now show all three warehouses, risk-based manager decisions and the Gemini operations briefing.”</p>
+</blockquote>
+<p><strong>Hard stop:</strong> hand over by <strong>10:00</strong>, even if an optional feature was not clicked. Do not restart Shop or add a second checkout.</p>
+<h2>Manager presenter — 10:00–14:00</h2>
+<table>
+<thead>
+<tr>
+<th>Elapsed time</th>
+<th>Show</th>
+<th>Speaking focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10:00–10:40</td>
+<td>Fresh manager sign-in; Overview</td>
+<td>All three warehouse cards, workload and exception links. Refresh/check current state.</td>
+</tr>
+<tr>
+<td>10:40–12:10</td>
+<td>One risk and one decision</td>
+<td>Evidence, threshold/sample/context, then one appropriate action: a safe transfer approval <strong>or</strong> a lot-quality decision. Explain rechecking and audit. Do not run both long workflows.</td>
+</tr>
+<tr>
+<td>12:10–12:50</td>
+<td>Operations briefing → Generate briefing</td>
+<td>Actual Gemini interpretation of aggregate workload; show the AI-generated interpretation label. Decisions remain under application rules/human control.</td>
+</tr>
+<tr>
+<td>12:50–13:30</td>
+<td>Audit / related status</td>
+<td>Show the resulting recorded action. Briefly point to other manager modules without opening every detail.</td>
+</tr>
+<tr>
+<td>13:30–14:00</td>
+<td>Close</td>
+<td>Summarize shared database, atomicity, access control, lot traceability and the tested end-to-end application.</td>
+</tr>
+</tbody>
+</table>
+<p>Choose the risk/action to demonstrate before presenting. The lot-quarantine → reallocation → repack cycle is valuable but too long to add on top of transfer approval in this four-minute slot. Use saved evidence or explain the alternate path in one sentence if it is not the chosen live action.</p>
+<p>If Gemini times out or returns the explicitly labeled factual fallback, say so and use the saved verified Gemini screenshot. Do not repeatedly press Generate briefing or call the fallback an AI response.</p>
+<h2>What to cut first if the clock slips</h2>
+<ol>
+<li>Live comparison-table setup, extra filter combinations, pagination clicks and related-product browsing: mention them, do not tour them.</li>
+<li>A second live checkout or trying to reproduce the prepared split.</li>
+<li>Returning to Shop again after warehouse dispatch. This is why the timed route uses an already-delivered return order.</li>
+<li>Additional transfer/supplier mutations. Show the current partial-receipt controls/counters instead.</li>
+<li>A second manager risk workflow or a repeated AI generation.</li>
+</ol>
+<p>Keep: <strong>three-network/two-assigned clarity; atomic reservation/no overselling; single versus split fulfillment; cancellation versus returns; packing versus dispatch; inspection before restocking; the manager/AI handoff</strong>.</p>
+<p>Do not expand your slot if the PPT was short; retain that time for loading and questions. The one-minute contingency is the team's shared reserve, not a minute for each presenter.</p>
+<h2>Quick working notes</h2>
+<ul>
+<li>Shop: customer@demo.test; Warehouse: staff@demo.test; Manager: manager@demo.test. Password for all demo roles: <strong>LocalDemo!2026</strong>.</li>
+<li>NEW_ORDER_ID: <strong><em>_</em></strong><strong><em>_</em></strong><strong><em>_. Source: </em></strong><strong><em>_</em></strong><strong><em>_</em></strong>_.</li>
+<li>RETURN_ORDER_ID: <strong>400508</strong>, choose one unit from Local East. RMA: <strong><em>_</em></strong><strong><em>_</em></strong>____.</li>
+<li>Split example: <strong>400508</strong>, thirteen Arc Mice, <strong>East 12 + Central 1</strong>.</li>
+<li>If rehearsing again, use the existing RMA for 400508 rather than creating duplicate returns.</li>
+<li>Transfers <strong>502/503</strong>, supplier PO <strong>66</strong> are demonstration references; quantities change when processed.</li>
+<li>The <a href="SHOP_WAREHOUSE_DEMO_SCRIPT.md">full reference guide</a> contains deeper click instructions, professor Q&amp;A and recovery steps. Do not read every paragraph of that reference during the timed demo.</li>
+</ul></body></html>

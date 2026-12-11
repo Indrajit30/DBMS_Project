@@ -1,0 +1,210 @@
+{
+  "day": "2026-12-10",
+  "time_zone": "America/New_York",
+  "started_at": "2026-12-10T18:37:37.912Z",
+  "orders": [
+    {
+      "label": "split office order",
+      "order_id": 400508,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:40.520Z",
+      "status": "allocated"
+    },
+    {
+      "label": "east mouse picking",
+      "order_id": 400509,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:42.060Z",
+      "status": "allocated"
+    },
+    {
+      "label": "east charger picking",
+      "order_id": 400510,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:42.763Z",
+      "status": "allocated"
+    },
+    {
+      "label": "central mouse picking",
+      "order_id": 400511,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:43.483Z",
+      "status": "allocated"
+    },
+    {
+      "label": "west desk setup",
+      "order_id": 400512,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:44.193Z",
+      "status": "allocated"
+    },
+    {
+      "label": "east packed mouse",
+      "order_id": 400513,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:44.907Z",
+      "status": "allocated"
+    },
+    {
+      "label": "east packed cable",
+      "order_id": 400514,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:47.329Z",
+      "status": "allocated"
+    },
+    {
+      "label": "central packed mouse",
+      "order_id": 400515,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:48.998Z",
+      "status": "allocated"
+    },
+    {
+      "label": "east parcel in transit",
+      "order_id": 400516,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:50.676Z",
+      "status": "shipped"
+    },
+    {
+      "label": "central parcel in transit",
+      "order_id": 400517,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:55.900Z",
+      "status": "shipped"
+    },
+    {
+      "label": "completed charger delivery",
+      "order_id": 400518,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:37:58.418Z",
+      "status": "delivered"
+    },
+    {
+      "label": "mouse return awaiting receipt",
+      "order_id": 400519,
+      "replayed": false,
+      "return_id": 58755,
+      "placed_at": "2026-12-10T18:38:01.284Z",
+      "status": "delivered"
+    },
+    {
+      "label": "cable return awaiting inspection",
+      "order_id": 400520,
+      "replayed": false,
+      "return_id": 58756,
+      "placed_at": "2026-12-10T18:38:04.667Z",
+      "status": "delivered"
+    },
+    {
+      "label": "central return awaiting receipt",
+      "order_id": 400521,
+      "replayed": false,
+      "return_id": 58757,
+      "placed_at": "2026-12-10T18:38:08.196Z",
+      "status": "delivered"
+    },
+    {
+      "label": "partially cancelled order",
+      "order_id": 400522,
+      "replayed": false,
+      "placed_at": "2026-12-10T18:38:11.442Z",
+      "status": "partially_cancelled"
+    }
+  ],
+  "purchases": [
+    {
+      "label": "split stock east",
+      "purchase_order_id": 62,
+      "warehouse": "east",
+      "ordered": 12,
+      "prepared_receipt": 12
+    },
+    {
+      "label": "split stock central",
+      "purchase_order_id": 63,
+      "warehouse": "central",
+      "ordered": 8,
+      "prepared_receipt": 8
+    },
+    {
+      "label": "east mouse replenishment",
+      "purchase_order_id": 64,
+      "warehouse": "east",
+      "ordered": 20,
+      "prepared_receipt": 0
+    },
+    {
+      "label": "central cable replenishment",
+      "purchase_order_id": 65,
+      "warehouse": "central",
+      "ordered": 20,
+      "prepared_receipt": 0
+    },
+    {
+      "label": "east partial charger receipt",
+      "purchase_order_id": 66,
+      "warehouse": "east",
+      "ordered": 10,
+      "prepared_receipt": 4
+    }
+  ],
+  "transfers": [
+    {
+      "label": "approved east transfer",
+      "transfer_id": 502,
+      "source": "east",
+      "destination": "central"
+    },
+    {
+      "label": "incoming east transfer",
+      "transfer_id": 503,
+      "source": "central",
+      "destination": "east"
+    }
+  ],
+  "before": {
+    "earliest": "2021-12-06T02:14:47.000Z",
+    "latest": "2026-12-10T00:36:28.112Z",
+    "orders": 400507,
+    "future_orders": 0
+  },
+  "after": {
+    "earliest": "2021-12-06T02:14:47.000Z",
+    "latest": "2026-12-10T18:38:11.442Z",
+    "orders": 400522,
+    "future_orders": 0
+  },
+  "queues": [
+    {
+      "warehouse_id": 1,
+      "name": "Local East",
+      "orders": 8,
+      "shipments": 3,
+      "transfers": 2,
+      "returns": 2,
+      "purchases": 2
+    },
+    {
+      "warehouse_id": 2,
+      "name": "Local Central",
+      "orders": 4,
+      "shipments": 2,
+      "transfers": 2,
+      "returns": 1,
+      "purchases": 1
+    },
+    {
+      "warehouse_id": 3,
+      "name": "Local West",
+      "orders": 1,
+      "shipments": 0,
+      "transfers": 0,
+      "returns": 0,
+      "purchases": 0
+    }
+  ],
+  "invalid_balances": 0,
+  "ledger_mismatches": 0,
+  "finished_at": "2026-12-10T18:38:55.152Z"
+}

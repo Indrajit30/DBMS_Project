@@ -1,0 +1,30 @@
+{
+  "verified_at": "2026-12-10T18:40:15.019Z",
+  "queues": [
+    {
+      "warehouse_id": 1,
+      "orders": 8,
+      "shipments": 3,
+      "transfers": 2,
+      "returns": 2,
+      "purchases": 2
+    },
+    {
+      "warehouse_id": 2,
+      "orders": 4,
+      "shipments": 2,
+      "transfers": 2,
+      "returns": 1,
+      "purchases": 1
+    }
+  ],
+  "split_order": 400508,
+  "in_transit_order": 400516,
+  "manager_workload": {
+    "waiting_orders": 11,
+    "delayed_orders": 0,
+    "open_returns": 3,
+    "transfers_in_transit": 1
+  },
+  "browser_errors": 0
+}

@@ -1,0 +1,20 @@
+{
+  "verified_at": "2026-12-10T20:05:34.373984+00:00",
+  "live_manager_network": [
+    "Local East",
+    "Local Central",
+    "Local West"
+  ],
+  "network_count": 3,
+  "staff_assigned_count": 2,
+  "manager_accessible_count": 3,
+  "isolated_checks": {
+    "passed": 72,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser_journeys_passed": 2,
+  "manual_staff_and_manager_mobile_checks": "passed",
+  "permission_changes": false,
+  "stock_mutations": false
+}

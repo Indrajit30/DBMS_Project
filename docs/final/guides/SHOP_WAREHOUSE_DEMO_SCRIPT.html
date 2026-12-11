@@ -1,0 +1,421 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Shop and Warehouse — Presenter Script</title><style>@page{size:A4}*{box-sizing:border-box}body{font:10pt/1.45 Arial,sans-serif;color:#203b35;margin:0}h1{font-size:23pt;line-height:1.15;letter-spacing:-.6px;color:#183d34;margin:0 0 14pt}h2{font-size:14pt;line-height:1.25;border-top:1px solid #cbd7ca;padding-top:12pt;margin:23pt 0 9pt;break-after:avoid}h3{font-size:11pt;break-after:avoid}p{margin:6pt 0}a{color:#285c46}li{margin:4pt 0}ul,ol{padding-left:19pt}blockquote{margin:10pt 0;padding:7pt 12pt;background:#eef3e7;border-left:3pt solid #537947;break-inside:avoid}blockquote p{margin:4pt 0}table{width:100%;border-collapse:collapse;font-size:8.8pt;margin:10pt 0;overflow-wrap:anywhere}th,td{border:1px solid #d2ddd0;padding:6pt;text-align:left;vertical-align:top}th{background:#eaf0e5}tr{break-inside:avoid}thead{display:table-header-group}code{font:9pt Consolas,monospace;background:#eef3e7;padding:1pt 3pt}strong{color:#173c30}.portal-links{font-size:9pt;margin-bottom:16pt;padding:10pt;background:#eef3e7;border-radius:6pt}</style></head><body><div class="portal-links"><a href="https://multiwarehouse.onrender.com/shop/">Open Shop</a> · <a href="https://multiwarehouse.onrender.com/warehouse/">Open Warehouse</a> · December 10, 2026 · Fictional course demonstration</div><h1>Shop + warehouse: complete presentation script</h1>
+<p><strong>Detailed reference, not the timed live script.</strong> The entire team presentation is capped at <strong>15 minutes</strong>: PPT 3, Indrajit Shop/Warehouse 7, Manager 4, shared contingency 1. Follow <a href="TEAM_15_MINUTE_DEMO.md">the final 15-minute team run sheet</a> for the live demo. The longer same-order return cycle below is for rehearsal, deeper explanation and questions; do not try to execute every step on stage.</p>
+<p><strong>Demo story:</strong> one customer order → atomic reservation → eligible cancellation → packing and dispatch → customer tracking and return request → warehouse inspection → transfers and supplier receiving → manager handoff.</p>
+<p>Prepared records and prices below were checked read-only on December 10, 2026. No orders or stock were changed while preparing this guide. Actions you perform during rehearsal or the presentation do change the demo database, so pending counts and remaining quantities will change naturally.</p>
+<h2>1. Before the professor arrives</h2>
+<ul>
+<li>Open https://multiwarehouse.onrender.com/shop/ in your single presentation window. Use roughly 90–100% browser zoom and a readable desktop window.</li>
+<li>Briefly visit the site a few minutes before presenting so the hosted service is awake. Start your actual sign-ins close to the demo: tokens last about 15 minutes.</li>
+<li>Keep this guide beside you or print its quick-reference page. Write down the new order ID and return reference as you create them.</li>
+<li>Your teammate handles the Manager portal, including network overview, risk decisions, lot quality, supplier approval/creation and the Gemini briefing. Your sections do not require opening Manager.</li>
+<li>The retailer has <strong>three warehouses: Local East, Local Central and Local West</strong>. The staff account is assigned to <strong>East and Central only</strong>. Show the three-location product availability and the staff page's explicit network/access banner. Your friend will show the full manager network view.</li>
+<li>Use <strong>Wireless Mouse — SKU DEMO-MOUSE</strong> and <strong>USB-C Cable — SKU DEMO-CABLE</strong> for the new checkout. Exact SKU searches avoid similarly named sample variants.</li>
+<li>Leave the prepared split order <strong>400508</strong> unchanged so it remains an easy example of split fulfillment. Do not try to reproduce its 13-unit purchase from today's remaining seven Arc Mice.</li>
+<li>Tell your friend which transfer or receipt you will process. After your handoff they should run <strong>Run risk check</strong> against the resulting stock before explaining current recommendations. Do not promise an old fixed transfer quantity.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Portal</th>
+<th>URL</th>
+<th>Email</th>
+<th>Password</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shop</td>
+<td>https://multiwarehouse.onrender.com/shop/</td>
+<td>customer@demo.test</td>
+<td>LocalDemo!2026</td>
+</tr>
+<tr>
+<td>Warehouse</td>
+<td>https://multiwarehouse.onrender.com/warehouse/</td>
+<td>staff@demo.test</td>
+<td>LocalDemo!2026</td>
+</tr>
+<tr>
+<td>Manager — teammate</td>
+<td>https://multiwarehouse.onrender.com/manager/</td>
+<td>manager@demo.test</td>
+<td>LocalDemo!2026</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Single-window behavior:</strong> portal navigation and a full browser reload reset that portal's in-memory login. Sign in again when the next phase asks you to. Within Shop, use <strong>Shop essentials</strong>, <strong>My orders</strong> and <strong>Order updates</strong>. Within Warehouse, use its tabs and <strong>Load queue</strong>. Do not use browser reload to refresh stock or tracking, particularly while filling the bag/checkout.</p>
+<p>Fill these in during the demonstration:</p>
+<ul>
+<li>NEW_ORDER_ID: <strong><em>_</em></strong><strong><em>_</em></strong>______</li>
+<li>FULFILLMENT_WAREHOUSE: <strong><em>_</em></strong><strong><em>_</em></strong>______ (normally Local East for the proposed basket)</li>
+<li>RETURN_ORDER_ID: <strong><em>_</em></strong><strong><em>_</em></strong><em><strong>_</strong> (normally the same NEW</em>ORDER_ID)</li>
+<li>RETURN_RMA: <strong><em>_</em></strong><strong><em>_</em></strong>______</li>
+</ul>
+<h2>2. Opening — 30 seconds</h2>
+<p><strong>Show:</strong> Shop catalog.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“I will demonstrate the customer and warehouse sides of our multiwarehouse fulfillment application. My teammate will then show the manager's network view and decision tools. We operate one retailer with three warehouses and use one shared PostgreSQL database. The key challenge is making the stock shown to customers agree with reservations, shipments and returns. Our products and business transactions are fictional, and payment and carrier events are simulated.”</p>
+</blockquote>
+<h2>3. Discover and compare products — about 90 seconds</h2>
+<p><strong>Click:</strong></p>
+<ol>
+<li>Briefly show the category chips/dropdown. Select <strong>Power &amp; charging</strong>, a price range, <strong>In stock only</strong>, and <strong>Price: low to high</strong>. Point to the result count.</li>
+<li>Click <strong>Clear filters</strong> before the next searches. The sort choice may remain selected; that is fine for an exact SKU search.</li>
+<li>Search <strong>DEMO-MOUSE</strong> and click <strong>Compare product</strong> on Wireless Mouse.</li>
+<li>Search <strong>DEMO-SPLIT-MOUSE</strong> and click <strong>Compare product</strong> on Arc Wireless Mouse.</li>
+<li>Scroll to <strong>Compare your shortlist (2/3)</strong>. Point to price, category, available units and SKU. You can compare up to three products.</li>
+<li>Search <strong>DEMO-MOUSE</strong> again and open <strong>Wireless Mouse</strong>. Point to <strong>Local East, Local Central and Local West</strong> in availability. This visibly establishes the three-warehouse network before staff access is discussed.</li>
+<li>Briefly point to the complementary products further down the detail page, then return to the quantity control.</li>
+</ol>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Customers can combine search, category, price, stock and sorting filters. The results come from the full catalog, with pagination, rather than filtering only the cards already visible. We can compare up to three products using their recorded prices and availability.”</p>
+<p>“This detail page shows availability across all three warehouses. The number excludes committed or unavailable stock and is rechecked when the order is placed. Viewing an item or adding it to a bag does not reserve it. We also suggest in-stock products from complementary categories. The product images illustrate fictional product families.”</p>
+</blockquote>
+<p><strong>Point, rather than spend time clicking:</strong> Load more products when a broad search has more results; an empty-results state when filters are too restrictive; customer account registration. Use the existing demo customer for this walkthrough so the prepared order history remains accessible.</p>
+<h2>4. Bag, checkout and atomic reservation — about 2 minutes</h2>
+<p><strong>Click:</strong></p>
+<ol>
+<li>On <strong>Wireless Mouse / DEMO-MOUSE</strong>, set <strong>Quantity = 2</strong> and click <strong>Add to bag</strong>.</li>
+<li>Use <strong>Shop essentials</strong>, search <strong>DEMO-CABLE</strong>, open <strong>USB-C Cable</strong>, set <strong>Quantity = 1</strong>, then <strong>Add to bag</strong>.</li>
+<li>Click <strong>View bag</strong>. Show the quantity and Remove controls; keep the basket at two mice and one cable.</li>
+<li>Click <strong>Continue to checkout</strong>. If asked, sign in as customer@demo.test.</li>
+<li>Fill the fictional address below. Select <strong>East</strong> and <strong>Standard</strong>.</li>
+<li>Click <strong>Place order · Simulated payment</strong> once and wait for <strong>Every item, reserved.</strong></li>
+<li>Write down <strong>NEW_ORDER_ID</strong> from the confirmation. Note its actual fulfillment warehouse(s). With the checked stock and East address, both products should be reserved from Local East.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Checkout field</th>
+<th>Enter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recipient name</td>
+<td>Professor Demo</td>
+</tr>
+<tr>
+<td>Address line 1</td>
+<td>10 Demo Avenue</td>
+</tr>
+<tr>
+<td>Address line 2</td>
+<td>Leave empty</td>
+</tr>
+<tr>
+<td>City</td>
+<td>Newark</td>
+</tr>
+<tr>
+<td>Postal code</td>
+<td>07102</td>
+</tr>
+<tr>
+<td>Region</td>
+<td>East</td>
+</tr>
+<tr>
+<td>Service level</td>
+<td>Standard</td>
+</tr>
+</tbody>
+</table>
+<p>At the preflight check, both selected products cost <strong>$20 each</strong>, so the original merchandise total for this basket is <strong>$60</strong>. Read the actual confirmation if prices have changed. There is no real card payment, tax or carrier charge.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“The bag lets a customer change quantities before checkout. The final prices and stock are confirmed by the server. I am buying two product lines so this is also a multi-item reservation.”</p>
+<p>“Order placement is atomic: either every required line is reserved or the transaction fails without keeping a partial reservation. PostgreSQL transactions and row locking prevent competing buyers from reserving the same last units. Request retries use an idempotency key so the same placement is not applied twice.”</p>
+<p>“The confirmation distinguishes reserved fulfillment plans from actual shipments. Our policy prefers a single eligible warehouse when it can supply the complete order. Regional planning cost ranks eligible choices, and older eligible lots are used first. The displayed shipping costs and arrival dates are simulated planning estimates.”</p>
+</blockquote>
+<p><strong>Honest boundary:</strong> this clickthrough shows the normal workflow. The competing-buyers and rollback guarantees were checked in isolated concurrency/integration tests; do not claim you have just stress-tested them in the browser. The allocator is a deterministic heuristic, not a globally optimal routing solver.</p>
+<h2>5. Cancel one eligible unit; show a genuine split — about 90 seconds</h2>
+<p><strong>Click:</strong></p>
+<ol>
+<li>In NEW_ORDER_ID, scroll to <strong>Manage your quantities</strong>.</li>
+<li>For <strong>Wireless Mouse</strong>, click <strong>Cancel unshipped units (…)</strong>.</li>
+<li>Set <strong>Quantity to cancel = 1</strong>, then <strong>Confirm cancellation</strong>.</li>
+<li>Point to <strong>2 ordered · 0 shipped · 0 delivered · 1 canceled</strong> for the mice. The cable remains ordered. One mouse and one cable still need fulfillment.</li>
+<li>Open <strong>My orders</strong> and order <strong>400508</strong>. Use <strong>Load older orders</strong> if needed to find it. Show its two reserved fulfillment plans: <strong>12 Arc Wireless Mice from Local East and 1 from Local Central</strong>.</li>
+<li>Keep NEW_ORDER_ID written down; it is the order you will fulfill next.</li>
+</ol>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Customers can cancel only the quantities that have not shipped. This cancels one mouse, releases its reservation and keeps the remaining order active. It does not cancel the whole order.”</p>
+<p>“Here is a prepared split example. One order contains thirteen Arc Mice: twelve are reserved from East and one from Central because the allocation could not satisfy the entire quantity at one eligible warehouse. It remains one customer order, with warehouse- and lot-specific allocations that can become separate shipments.”</p>
+</blockquote>
+<p><strong>Important:</strong> the detail page preserves the original purchase-time merchandise total. Cancellation quantities are shown separately; do not describe the original $60 header as a current refund balance or claim a real $20 refund. For order 400508, the prepared merchandise amount is 13 × $39 = <strong>$507</strong>. Its stock was already reserved; do not add another thirteen Arc Mice to the bag.</p>
+<h2>6. Enter the warehouse and explain three versus two — about 45 seconds</h2>
+<p><strong>Click:</strong> global <strong>Warehouse</strong> navigation, then sign in as staff@demo.test. Wait for the loading panel to finish.</p>
+<p><strong>Show:</strong> the <strong>3 warehouses in the network</strong> banner, <strong>You are assigned to 2 warehouses</strong>, and <strong>Your assigned warehouses</strong> selector.</p>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“We have three warehouses in the retailer's network. This particular employee is assigned to East and Central, so their operational selector exposes those two. Managers can oversee all three, including West. These permissions are enforced by the server, not just by hiding a menu option.”</p>
+<p>“The cards show pending work loaded for the selected warehouse, not the total number of historical orders. The tabs separate customer orders, shipments, returns, transfers, supplier purchases and the stock history.”</p>
+</blockquote>
+<p><strong>Loading cue:</strong> while the named loading panel is visible, explain the role boundary or the workflow. Wait for completion before clicking the next action. Use <strong>Load queue</strong>, not a browser reload, to refresh.</p>
+<h2>7. Pick, pack, dispatch and simulate delivery — about 90 seconds</h2>
+<p><strong>Click:</strong></p>
+<ol>
+<li>Select the warehouse recorded for NEW_ORDER_ID, normally <strong>Local East</strong>.</li>
+<li>Enter NEW_ORDER_ID in <strong>Order ID (optional)</strong>, then <strong>Load queue</strong>.</li>
+<li>Open <strong>Orders</strong>. Locate the matching order and click <strong>Pick and pack</strong>. Wait for completion.</li>
+<li>Open <strong>Shipments</strong>. Locate the matching order/shipment. It is now <strong>packed</strong>.</li>
+<li>Click <strong>Dispatch shipment</strong>. Wait for it to become <strong>shipped</strong>, with a simulated tracking reference/ETA.</li>
+<li>Click <strong>Simulate in transit</strong>, wait, then <strong>Simulate delivery</strong>.</li>
+<li>The delivered shipment leaves the active shipment queue. This is expected: delivered shipments are visible in the customer's order history, not the active work list.</li>
+</ol>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Picking and packing identifies the reserved contents of a shipment. Packing does not yet remove physical stock from the building. Dispatch rechecks the reservation and lot eligibility, then reduces physical stock and its reservation together, with matching ledger entries.”</p>
+<p>“The remaining mouse and cable now ship; the canceled mouse is excluded. Retrying an already completed dispatch cannot deduct stock again. These next buttons advance simulated carrier events so we can demonstrate transit and delivery without waiting several real days.”</p>
+</blockquote>
+<p><strong>Things that can look surprising but are correct:</strong></p>
+<ul>
+<li>An order can remain under <strong>Orders</strong> while its quantities are packed, because the card counts unshipped orders, not only unpacked orders. Use <strong>Shipments</strong> for dispatch.</li>
+<li>The warehouse-filtered order row shows the warehouse's allocated quantities, not necessarily the full customer order when it is split.</li>
+<li>If you intentionally choose a split order for this phase, repeat packing/dispatch/delivery for <strong>each allocated warehouse</strong>. Delivering only the East part does not complete Central's part. The recommended new basket avoids that delay.</li>
+</ul>
+<h2>8. Return to Shop: tracking, ownership and a customer return — about 90 seconds</h2>
+<p><strong>Click:</strong></p>
+<ol>
+<li>Use global <strong>Shop</strong> navigation. Sign back in as customer@demo.test.</li>
+<li>Open <strong>My orders</strong>, then NEW_ORDER_ID. It should be near the top.</li>
+<li>Show the shipment's packed → shipped → in transit → delivered timeline, tracking reference and actual delivery time. If needed, scroll to <strong>Refresh order &amp; tracking</strong> at the bottom.</li>
+<li>Point out that the shipped/delivered quantities no longer offer cancellation.</li>
+<li>On the delivered <strong>Wireless Mouse</strong> line, click <strong>Return delivered units (…)</strong>.</li>
+<li>Set <strong>Return quantity = 1</strong>, choose <strong>changed mind</strong>, then <strong>Submit return request</strong>. Record the new <strong>RMA</strong> reference and RETURN_ORDER_ID = NEW_ORDER_ID.</li>
+<li>Briefly open <strong>Order updates</strong> to show shipment events and the return status together. It is an in-app activity inbox; it does not send email/SMS.</li>
+</ol>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Customers can see their own order history and shipment events. Ownership is checked by the API, so changing an order ID does not grant access to another customer's order. After dispatch, those units can no longer be canceled.”</p>
+<p>“For delivered items, the application allows eligible remaining quantities to be requested for return within forty-five days. Previously requested quantities reduce what can be requested again. I am returning one delivered mouse. This creates an RMA; it does not yet restore saleable stock or process a real refund.”</p>
+</blockquote>
+<p><strong>If the new order is not delivered or its mouse has already been returned:</strong> use prepared delivered order <strong>400518</strong>, which had one Travel Charger and no return at preflight. Request one eligible unit there and record <strong>RETURN_ORDER_ID = 400518</strong>. Always use the actual eligible action shown by the app.</p>
+<h2>9. Warehouse return receipt and inspection — about 90 seconds</h2>
+<p><strong>Click:</strong></p>
+<ol>
+<li>Return to <strong>Warehouse</strong>, sign back in as staff@demo.test.</li>
+<li>Select the shipment's original warehouse, normally <strong>Local East</strong>.</li>
+<li>Enter RETURN_ORDER_ID, click <strong>Load queue</strong>, and open <strong>Returns</strong>.</li>
+<li>Find the RMA you recorded. Click <strong>Receive return</strong>. Show <strong>Ready for inspection</strong> after the queue refresh.</li>
+<li>Point to the three inspection outcomes: <strong>restockable</strong>, <strong>damaged</strong>, <strong>quarantine</strong>.</li>
+<li>Say that the fictional item has passed inspection, then click <strong>restockable</strong>. Its row leaves the pending-return queue.</li>
+<li>Open <strong>History</strong> and point to recent <strong>return received</strong> and <strong>return restocked</strong> events and their quantity deltas.</li>
+</ol>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“A customer return request and physical receipt are different events. Receipt adds the item back to physical stock but also puts it into unavailable stock, so another customer cannot immediately buy an unchecked return.”</p>
+<p>“Inspection determines the disposition. In this example it passes inspection, so we mark it restockable. Eligible stock becomes saleable only at this step. Damaged or quarantined returned units remain unavailable. The history records the stock changes; a repeat receipt or inspection does not add the same unit twice.”</p>
+</blockquote>
+<p>Warehouse inspection's <strong>quarantine</strong> outcome holds the returned units. A manager's broader <strong>lot quarantine</strong> is a separate action affecting a lot's eligibility; your teammate covers that distinction if demonstrating quality management.</p>
+<p><strong>Prepared fallbacks:</strong> order <strong>400519</strong> already has a return awaiting receipt in East; order <strong>400520</strong> has one received cable awaiting inspection in East; order <strong>400521</strong> has a return awaiting receipt in Central. Their exact RMA references are in the backup table below. Do not submit another request just to receive an RMA that already exists.</p>
+<h2>10. Warehouse transfers — about 60 seconds</h2>
+<p><strong>First clear Order ID (optional), then click Load queue.</strong> The filter applies to orders, shipments and returns. Transfers and supplier purchases remain warehouse-wide. Use Local East for the following examples.</p>
+<p><strong>Click:</strong></p>
+<ol>
+<li>Open <strong>Transfers</strong>.</li>
+<li>Show <strong>Transfer #502: Local East → Local Central</strong>, approved for four units. If still approved, click <strong>Dispatch transfer</strong>.</li>
+<li>Show <strong>Transfer #503: Local Central → Local East</strong>, already in transit with three units outstanding at preflight.</li>
+<li>Under #503, enter <strong>Received units = 1</strong>, then <strong>Record receipt</strong>. It remains partially received, with two units outstanding after the first such receipt.</li>
+<li>If rehearsed quantities have changed, use the displayed remaining quantity; receive only an allowed amount. Do not complete the whole transfer if you want your friend to show its in-transit remainder.</li>
+</ol>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“Transfers are different from customer shipments: they move stock between our own warehouses. A manager approves the movement. Source dispatch removes the goods from the source, and only actual receipt adds them to the destination. We do not count goods on the road as physically available at both sites.”</p>
+<p>“This receipt is deliberately partial. Only one arrived unit is recorded, while the rest remains outstanding. The system prevents over-receipt and makes retries safe.”</p>
+</blockquote>
+<p>Optional extra: after dispatching #502, switch to <strong>Local Central</strong>, load its queue and receive part of that transfer. This is not necessary if you have already shown #503's destination receipt.</p>
+<h2>11. Supplier receiving and stock history — about 60 seconds</h2>
+<p><strong>Click:</strong></p>
+<ol>
+<li>Select <strong>Local East</strong>, ensure Order ID is empty, then <strong>Load queue</strong> and <strong>Purchases</strong>.</li>
+<li>Find <strong>PO #66 — east partial charger receipt</strong>. At preflight, <strong>4 of 10</strong> Travel Chargers had been received.</li>
+<li>Enter <strong>Units received = 2</strong> and keep its existing supplier batch code. Click <strong>Record supplier receipt</strong>.</li>
+<li>Point to <strong>6/10 received</strong> after this first additional receipt; the PO remains partially received, with four still outstanding.</li>
+<li>Open <strong>History</strong>, showing <strong>purchase received</strong> and the physical-stock increase. Point to lot references and positive/negative deltas.</li>
+</ol>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“If stock needs to come from a supplier, a manager creates the purchase order and warehouse staff record what physically arrives. Here we receive two more chargers against a partly received order. The remaining quantity stays open.”</p>
+<p>“Receiving updates the purchase counter, inventory, stock ledger and audit together. It cannot exceed the ordered quantity. An existing product line retains its supplier batch, and expired or held batches remain unavailable. This history connects the customer's order to the physical lot and the stock changes.”</p>
+</blockquote>
+<p>For a <strong>new batch</strong> fallback, PO <strong>64</strong> has twenty Wireless Mice pending in East. Receive two units with a unique fictional batch code, such as <code>PROF-DEMO-20261210-A</code>; leave expiry blank for this fictional non-expiring batch. If a batch is already attached, keep the supplied code rather than inventing another batch for that line. PO <strong>65</strong> is a pending Central cable order. Choose one supplier example, not all three.</p>
+<h2>12. Close your part and hand off — 30 seconds</h2>
+<p><strong>Say:</strong></p>
+<blockquote>
+<p>“We have followed a customer order through reservation, eligible cancellation, physical fulfillment, tracking and a return, and shown warehouse transfers and supplier receiving. Each step updates the same stock model with traceable movements and role-specific permissions.”</p>
+<p>“I will hand over to [teammate's name], who will show the full three-warehouse network, current risk checks, manager decisions and the Gemini operations briefing. The manager's actions use the same stock and events you have just seen.”</p>
+</blockquote>
+<p>Your teammate should refresh current operations/run the risk check after these mutations. Gemini is in <strong>Manager → Overview → Operations briefing → Generate briefing</strong>, and its real API/UI integration was verified. It summarizes aggregate workload; it does not allocate customer stock, approve transfers or inspect returns. Complementary product suggestions in Shop are category-based, not Gemini recommendations.</p>
+<h2>13. One-minute technical explanation, if the professor asks</h2>
+<blockquote>
+<p>“The front end uses React and TypeScript, the API uses Node, Express and TypeScript, and PostgreSQL on Azure is the source of truth. The app is deployed on Render. The database contains more than a million order-item rows and retains the historical dataset as well as today's clearly labeled demo transactions.”</p>
+<p>“Available stock is physical on-hand minus reserved minus unavailable. Transactions, row locks, guarded updates and database constraints protect that balance. Stock changes and their ledger entries commit together. Idempotency keys protect repeated requests, and permissions and ownership are enforced on the API. Our current isolated suite passed 72 checks and both complete browser journeys; the normal clickthrough does not replace concurrency tests.”</p>
+</blockquote>
+<p>Do not claim actual carrier integration, payment/refund processing, measured cost savings, forecast accuracy, global allocation optimality, or that the prepared transactions represent real sales.</p>
+<h2>14. Quick reference for your notebook</h2>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Prepared identifier</th>
+<th>What to show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New live checkout</td>
+<td>Write down NEW_ORDER_ID</td>
+<td>Two mice + one cable; cancel one mouse, then fulfill and return one delivered mouse</td>
+</tr>
+<tr>
+<td>Genuine split</td>
+<td><strong>400508</strong></td>
+<td>Thirteen Arc Mice; East 12 + Central 1; reserved, not yet shipped at preflight</td>
+</tr>
+<tr>
+<td>Ready to pick</td>
+<td><strong>400509</strong></td>
+<td>Two mice reserved at East</td>
+</tr>
+<tr>
+<td>Already packed</td>
+<td><strong>400513</strong></td>
+<td>East packed shipment <strong>571538</strong></td>
+</tr>
+<tr>
+<td>Already in transit</td>
+<td><strong>400516</strong></td>
+<td>East charger shipment <strong>571541</strong></td>
+</tr>
+<tr>
+<td>Delivered, clean return fallback</td>
+<td><strong>400518</strong></td>
+<td>One delivered charger, no return at preflight</td>
+</tr>
+<tr>
+<td>Return awaiting receipt — East</td>
+<td><strong>400519</strong></td>
+<td>RMA starts <code>RMA-6b94aebb</code>; one mouse requested</td>
+</tr>
+<tr>
+<td>Return awaiting inspection — East</td>
+<td><strong>400520</strong></td>
+<td>RMA starts <code>RMA-c7def2c1</code>; one cable received</td>
+</tr>
+<tr>
+<td>Return awaiting receipt — Central</td>
+<td><strong>400521</strong></td>
+<td>RMA starts <code>RMA-ba54d651</code></td>
+</tr>
+<tr>
+<td>Existing partial cancellation</td>
+<td><strong>400522</strong></td>
+<td>Three mice ordered, one canceled; two still reserved at East</td>
+</tr>
+<tr>
+<td>West proof</td>
+<td><strong>400512</strong></td>
+<td>Manager-accessible West order; staff cannot operate West</td>
+</tr>
+<tr>
+<td>Outgoing transfer — East</td>
+<td><strong>502</strong></td>
+<td>East → Central; four units approved at preflight</td>
+</tr>
+<tr>
+<td>Incoming transfer — East</td>
+<td><strong>503</strong></td>
+<td>Central → East; three units in transit; receive one for partial receipt</td>
+</tr>
+<tr>
+<td>Partial supplier receipt — East</td>
+<td><strong>PO 66</strong></td>
+<td>Ten chargers ordered, four received; receive two more</td>
+</tr>
+<tr>
+<td>New supplier receipt fallback — East</td>
+<td><strong>PO 64</strong></td>
+<td>Twenty mice pending; new batch required on its first receipt</td>
+</tr>
+<tr>
+<td>Supplier order — Central</td>
+<td><strong>PO 65</strong></td>
+<td>Twenty cables pending</td>
+</tr>
+</tbody>
+</table>
+<p>The records are live, so use the state shown now if a rehearsal or another teammate has already processed an example. Do not hardcode a new order ID in your speech or recreate a return that already exists.</p>
+<h2>15. Questions you should be ready for</h2>
+<p><strong>“Why only two warehouses in the employee selector?”</strong> Three exist. The employee is assigned to two; managers can access all three. Point to the network/access banner and the three rows in product availability.</p>
+<p><strong>“Does adding to the bag reserve stock?”</strong> No. Reservation happens atomically on successful order placement. Availability on a browsing page can change before checkout.</p>
+<p><strong>“What stops overselling?”</strong> PostgreSQL transactions, balance row locks/conditional updates and stock constraints. The isolated competing-buyers test checked ten requests against five units; only five succeeded.</p>
+<p><strong>“What if one product in a multi-item order is short?”</strong> The entire reservation transaction fails; earlier lines are rolled back. There is no partly reserved accepted order from that request.</p>
+<p><strong>“Why split an order?”</strong> The policy first tries one eligible warehouse for all required lines. If unavailable, it allocates eligible stock across warehouses and keeps the lot/warehouse identities for separate shipments.</p>
+<p><strong>“Do you always find the cheapest route?”</strong> No. This is an explicit regional planning model and a deterministic allocation heuristic, not a measured globally optimal carrier-cost solver.</p>
+<p><strong>“Why can a delivered order not be canceled?”</strong> Cancellation releases only currently unshipped reserved quantities. Delivered goods use the return workflow instead.</p>
+<p><strong>“When does a return become available again?”</strong> After physical receipt and an eligible restockable inspection. Receipt alone adds physical and unavailable stock together.</p>
+<p><strong>“Can return requests exceed what shipped?”</strong> They are linked to owned delivered shipment items and limited by delivery window and remaining eligible quantity, including previous requests.</p>
+<p><strong>“What happens if a dispatch or receipt is retried?”</strong> The operation's status/idempotency protections prevent applying the stock effect twice. A changed payload under the same key conflicts where payload-bound idempotency is used.</p>
+<p><strong>“Can a customer see another customer's order?”</strong> The API enforces ownership and does not disclose another customer's order through an ID change.</p>
+<p><strong>“Where is the AI?”</strong> In your friend's manager briefing. Real Gemini responses are labeled AI-generated interpretation. The inventory and fulfillment decisions still follow the transaction-protected application rules.</p>
+<p><strong>“Why so much historical data?”</strong> It supports meaningful demand/quality analysis and scale/query checks. The prepared current workload is appended to that history; old records were not shifted to fake today's activity.</p>
+<p><strong>“Are the images and commercial integrations real?”</strong> Images illustrate fictional product families; payments, shipping costs/ETAs and carrier updates are simulated. No real supplier message or refund is sent.</p>
+<h2>16. If something takes too long or a record has already been processed</h2>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Warehouse is loading</td>
+<td>Let the named loading panel finish. Explain role scoping or packing versus dispatch. Click Load queue once if it reports an error.</td>
+</tr>
+<tr>
+<td>Need another portal in the same window</td>
+<td>Use the global Shop/Warehouse link and sign into the relevant demo role again.</td>
+</tr>
+<tr>
+<td>Sign-in expired</td>
+<td>Sign back in. Before placing another order after an uncertain result, check My orders for the original request.</td>
+</tr>
+<tr>
+<td>New order not found in Warehouse</td>
+<td>Use its recorded fulfillment warehouse, exact Order ID, Load queue, and Orders/Shipments. A split order needs each source warehouse.</td>
+</tr>
+<tr>
+<td>No matching return row</td>
+<td>Use the recorded RETURN_ORDER_ID, original shipment warehouse, Load queue and Returns; match the RMA. Clear a stale filter before using a prepared fallback.</td>
+</tr>
+<tr>
+<td>Delivered shipment disappears from active queue</td>
+<td>Expected. Verify it in Customer → My orders → order detail.</td>
+</tr>
+<tr>
+<td>Return row disappears after inspection</td>
+<td>Expected. It is no longer pending; inspect History for the movement.</td>
+</tr>
+<tr>
+<td>Transfer or PO has fewer remaining units</td>
+<td>It was partly processed. Use the current permitted remaining quantity or another prepared example.</td>
+</tr>
+<tr>
+<td>A screenshot is needed</td>
+<td>Use <code>docs/final/screenshots/</code>: current warehouse access, loading previews, supplier receiving, delivered/return and product comparison examples. Clearly call it a saved demonstration, not a live action.</td>
+</tr>
+<tr>
+<td>Campus Wi-Fi/service fails</td>
+<td>Use the saved screenshots and narrate the expected transitions. Do not repeatedly create orders or manually alter inventory to force the presentation.</td>
+</tr>
+</tbody>
+</table>
+<h2>17. Current live timing: seven minutes for Shop/Warehouse</h2>
+<p>Use <a href="TEAM_15_MINUTE_DEMO.md">TEAM_15_MINUTE_DEMO.md</a> and its printable PDF. The timed route completes all Shop actions before switching to Warehouse, using a newly placed order for fulfillment and the separate already-delivered order 400518 for the return. This avoids repeated portal sign-ins. The PPT presenter has three minutes; the manager presenter has four; the final minute is shared contingency.</p>
+<p>Demonstrate the core stock/permission safeguards, point to the transfer/supplier controls instead of completing every optional operation, and hand over at elapsed 10:00. The longer reference above retains exact button names, explanations and fallback information for preparation and questions.</p></body></html>

@@ -1,0 +1,12 @@
+{
+  "verified_at": "2026-12-10T19:42:03.243Z",
+  "url": "https://multiwarehouse.onrender.com/manager/",
+  "status": 200,
+  "source": "gemini",
+  "generated_at": "2026-12-10T19:41:22.310Z",
+  "snapshot_at": "2026-12-10T19:41:16.068Z",
+  "text": "These are review signals for the 30-day window. There are 11 waiting orders, 0 delayed orders, 3 open returns, and 1 transfer in transit. Review overdue fulfillment, return inspection, and transfer receipt as appropriate.",
+  "note": "AI-generated interpretation · Verify against the task counts and exceptions. No actions were taken.",
+  "ui_label_verified": true,
+  "credentials_saved": false
+}

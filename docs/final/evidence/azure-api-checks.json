@@ -1,0 +1,60 @@
+{
+  "recorded_at": "2026-12-05T20:27:22.602Z",
+  "database_host": "multiwarehouse-indrajit.postgres.database.azure.com",
+  "application": "Local production build connected to Azure; not a public web deployment",
+  "ledger_mismatches": 0,
+  "checks": [
+    {
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "path": "/shop/",
+      "status": 200
+    },
+    {
+      "path": "/warehouse/",
+      "status": 200
+    },
+    {
+      "path": "/manager/",
+      "status": 200
+    },
+    {
+      "path": "/api/products?limit=3",
+      "status": 200
+    },
+    {
+      "path": "/api/orders",
+      "status": 401
+    },
+    {
+      "path": "/api/manager/overview",
+      "status": 401
+    },
+    {
+      "path": "/api/orders",
+      "status": 200
+    },
+    {
+      "path": "/api/manager/overview",
+      "status": 403
+    },
+    {
+      "path": "/api/warehouse/1/queue",
+      "status": 200
+    },
+    {
+      "path": "/api/warehouse/3/queue",
+      "status": 403
+    },
+    {
+      "path": "/api/manager/overview",
+      "status": 403
+    },
+    {
+      "path": "/api/manager/overview",
+      "status": 200
+    }
+  ]
+}

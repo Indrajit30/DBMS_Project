@@ -1,0 +1,10 @@
+{
+  "checked_at": "2026-12-09T00:23:25.908Z",
+  "orders": 400506,
+  "earliest": "2021-12-06T02:14:47.000Z",
+  "latest": "2026-12-09T00:14:55.399Z",
+  "future_orders": 0,
+  "order_items": 1000507,
+  "warehouses": 3,
+  "ledger_mismatches": 0
+}

@@ -1,0 +1,100 @@
+:root {
+  font:
+    16px/1.6 Arial,
+    Helvetica,
+    sans-serif;
+  background: #eff3ed;
+  color: #203b35;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.welcome {
+  max-width: 1280px;
+  margin: auto;
+  padding: 40px 5%;
+}
+.wordmark {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -2px;
+}
+.eyebrow {
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-top: 65px;
+}
+h1 {
+  font-size: clamp(40px, 6vw, 76px);
+  font-weight: 500;
+  letter-spacing: -3px;
+  line-height: 1.1;
+  margin: 25px 0;
+}
+.intro {
+  max-width: 620px;
+  color: #53665b;
+  font-size: 18px;
+}
+.roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin: 48px 0;
+}
+.roles a {
+  display: block;
+  background: white;
+  border: 1px solid #d4dfd2;
+  border-radius: 8px;
+  padding: 28px;
+  text-decoration: none;
+  color: inherit;
+}
+.roles a:hover {
+  border-color: #183d34;
+  box-shadow: 0 6px 24px #183d3410;
+}
+.roles span {
+  font-size: 14px;
+  color: #53665b;
+}
+.roles h2 {
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+}
+.roles p {
+  font-size: 15px;
+  min-height: 80px;
+  color: #53665b;
+}
+.roles b {
+  display: block;
+  font-size: 14px;
+  border-top: 1px solid #d4dfd2;
+  padding-top: 20px;
+}
+.sample {
+  font-size: 13px;
+  color: #53665b;
+}
+a:focus-visible {
+  outline: 3px solid #b76d36;
+  outline-offset: 4px;
+}
+@media (max-width: 800px) {
+  .roles {
+    grid-template-columns: 1fr;
+  }
+  .roles p {
+    min-height: 0;
+  }
+  .eyebrow {
+    margin-top: 40px;
+  }
+}

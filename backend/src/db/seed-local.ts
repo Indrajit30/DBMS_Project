@@ -8,24 +8,58 @@ async function main(): Promise<void> {
   try {
     await inTransaction(async (client) => {
       const manager = await upsertUser(client, "manager@local.test", "manager");
-      const employee = await upsertUser(client, "employee@local.test", "warehouse_employee");
-      const customerUser = await upsertUser(client, "customer@local.test", "customer");
+      const employee = await upsertUser(
+        client,
+        "employee@local.test",
+        "warehouse_employee",
+      );
+      const customerUser = await upsertUser(
+        client,
+        "customer@local.test",
+        "customer",
+      );
 
-      const warehouses = [];
-      for (const row of [
-        { code: "LOCAL-EAST", name: "Local East", region: "east", timezone: "America/New_York" },
-        { code: "LOCAL-CENTRAL", name: "Local Central", region: "central", timezone: "America/Chicago" },
-        { code: "LOCAL-WEST", name: "Local West", region: "west", timezone: "America/Los_Angeles" },
-      ]) {
-        const result = await client.query<{ warehouse_id: string }>(
-          `INSERT INTO warehouses (code, name, region, timezone)
+      const warehouses: number[] = [];
+      const existing = (
+        await client.query(
+          "SELECT warehouse_id FROM warehouses ORDER BY warehouse_id",
+        )
+      ).rows;
+      if (existing.length === 3)
+        warehouses.push(...existing.map((w) => Number(w.warehouse_id)));
+      else if (existing.length !== 0)
+        throw new Error("Expected zero or exactly three warehouses");
+      else {
+        for (const row of [
+          {
+            code: "LOCAL-EAST",
+            name: "Local East",
+            region: "east",
+            timezone: "America/New_York",
+          },
+          {
+            code: "LOCAL-CENTRAL",
+            name: "Local Central",
+            region: "central",
+            timezone: "America/Chicago",
+          },
+          {
+            code: "LOCAL-WEST",
+            name: "Local West",
+            region: "west",
+            timezone: "America/Los_Angeles",
+          },
+        ]) {
+          const result = await client.query<{ warehouse_id: string }>(
+            `INSERT INTO warehouses (code, name, region, timezone)
            VALUES ($1, $2, $3, $4)
            ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, region = EXCLUDED.region,
              timezone = EXCLUDED.timezone, is_active = true
            RETURNING warehouse_id`,
-          [row.code, row.name, row.region, row.timezone],
-        );
-        warehouses.push(Number(result.rows[0]!.warehouse_id));
+            [row.code, row.name, row.region, row.timezone],
+          );
+          warehouses.push(Number(result.rows[0]!.warehouse_id));
+        }
       }
 
       const customer = await client.query<{ customer_id: string }>(
@@ -43,10 +77,30 @@ async function main(): Promise<void> {
         [employee, warehouses[0]],
       );
 
-      const products: Array<{ sku: string; name: string; category: string; price: string }> = [
-        { sku: "LOCAL-MOUSE", name: "Wireless Mouse", category: "accessories", price: "24.99" },
-        { sku: "LOCAL-KEYBOARD", name: "Compact Keyboard", category: "accessories", price: "59.00" },
-        { sku: "LOCAL-CABLE", name: "USB-C Cable", category: "cables", price: "9.50" },
+      const products: Array<{
+        sku: string;
+        name: string;
+        category: string;
+        price: string;
+      }> = [
+        {
+          sku: "LOCAL-MOUSE",
+          name: "Wireless Mouse",
+          category: "accessories",
+          price: "24.99",
+        },
+        {
+          sku: "LOCAL-KEYBOARD",
+          name: "Compact Keyboard",
+          category: "accessories",
+          price: "59.00",
+        },
+        {
+          sku: "LOCAL-CABLE",
+          name: "USB-C Cable",
+          category: "cables",
+          price: "9.50",
+        },
       ];
 
       for (const item of products) {
@@ -82,9 +136,13 @@ async function main(): Promise<void> {
         );
       }
 
-      console.log(`Local seed ready: manager, employee, customer ${customer.rows[0]!.customer_id}; ${warehouses.length} warehouses and ${products.length} products.`);
+      console.log(
+        `Local seed ready: manager, employee, customer ${customer.rows[0]!.customer_id}; ${warehouses.length} warehouses and ${products.length} products.`,
+      );
     });
-    console.log(`Local sign-in password for all three seed accounts: ${localPassword}`);
+    console.log(
+      `Local sign-in password for all three seed accounts: ${localPassword}`,
+    );
   } finally {
     await pool.end();
   }
@@ -109,6 +167,9 @@ async function upsertUser(
 }
 
 main().catch((error: unknown) => {
-  console.error("Local seed failed", error instanceof Error ? error.message : error);
+  console.error(
+    "Local seed failed",
+    error instanceof Error ? error.message : error,
+  );
   process.exitCode = 1;
 });
